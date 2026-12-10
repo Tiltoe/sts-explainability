@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrrrrr}
+\toprule
+Explanation & AUPRC ent. & AUPRC neu. & AUPRC con. & AUPRC all & Tok-F1 all \\
+\midrule
+Random & 0.578 & 0.266 & 0.446 & 0.437 & 0.318 \\
+Bi: alignment divergence & 0.546 & 0.328 & 0.561 & 0.483 & 0.361 \\
+Bi: alignment agreement & 0.707 & 0.207 & 0.435 & 0.461 & 0.323 \\
+Bi: occlusion & 0.789 & 0.326 & 0.581 & 0.576 & 0.463 \\
+Cross: Integrated Gradients & 0.628 & 0.330 & 0.565 & 0.514 & 0.402 \\
+Cross: occlusion & 0.773 & 0.314 & 0.591 & 0.569 & 0.454 \\
+Cross: attention (last layer) & 0.745 & 0.448 & 0.616 & 0.610 & 0.471 \\
+Cross: attention (all layers) & 0.680 & 0.424 & 0.582 & 0.568 & 0.430 \\
+Bi: assigned-match divergence (greedy) & 0.501 & 0.249 & 0.465 & 0.411 & 0.301 \\
+Bi: assigned-match divergence (Hungarian) & 0.500 & 0.250 & 0.464 & 0.410 & 0.299 \\
+\bottomrule
+\end{tabular}
+\caption{Plausibility against e-SNLI human highlights (500 test pairs, union of annotators). Token-F1 uses the top-$k$ words with $k$ = mean rationale length; signed attributions are ranked by absolute value.}
+\label{tab:plaus}
+\end{table}

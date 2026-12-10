@@ -65,8 +65,9 @@ def multi_seed_metrics(files: list[Path], fn) -> dict[str, tuple[float, float]]:
 def to_tex(df: pd.DataFrame, path: Path, caption: str, label: str, col_fmt: str | None = None) -> None:
     """Write a booktabs LaTeX table fragment."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    body = df.to_latex(index=False, escape=True, column_format=col_fmt or "l" + "r" * (df.shape[1] - 1))
+    body = df.to_latex(index=False, escape=False, column_format=col_fmt or "l" + "r" * (df.shape[1] - 1))
     body = body.replace("±", r"$\pm$")
+    body = re.sub(r"\\\\\n\[", r"\\\\\n{}[", body)  # a row starting with "[" is not an optional argument
     path.write_text(
         "\\begin{table}[t]\n\\centering\\small\n"
         + body
@@ -134,6 +135,15 @@ def main_table() -> pd.DataFrame:
         "tab:ood",
     )
     return df
+
+
+def ridge_table() -> None:
+    """Write the standardised Ridge coefficients (global explanation of model 2b)."""
+    co = pd.read_csv(RES / "ridge_coefficients.csv", index_col=0)["coef"]
+    names = {"tfidf_cos": "TF-IDF cosine", "lemma_jaccard": "Lemma Jaccard", "len_diff": "Length difference",
+             "noun_overlap": "Noun overlap", "num_overlap": "Number overlap"}
+    tab = pd.DataFrame({"Feature": [names[k] for k in co.index], "Coefficient": co.map(lambda x: f"{x:+.3f}").values})
+    to_tex(tab, TEX / "ridge.tex", "Standardised coefficients of the TF-IDF + Ridge baseline.", "tab:ridge", "lr")
 
 
 def load_runs() -> list[dict]:
@@ -349,7 +359,7 @@ def breakdowns() -> dict[str, pd.DataFrame]:
     to_tex(
         pd.DataFrame(
             {
-                "Gold range": cross.index,
+                "Gold range": [f"${b}$" for b in cross.index],
                 "$n$": cross["n"].astype(int).values,
                 "Cross MAE": cross["mae"].map(lambda x: f"{x:.2f}").values,
                 "Cross bias": cross["bias"].map(lambda x: f"{x:+.2f}").values,
@@ -395,6 +405,22 @@ def explanation_tables() -> dict[str, pd.DataFrame]:
                 rec[k], rec[f"{k}_lo"], rec[f"{k}_hi"] = v.mean(), np.percentile(boots, 2.5), np.percentile(boots, 97.5)
             rows.append(rec)
         df = pd.DataFrame(rows)
+        # paired bootstrap of each method against the random ranking of the same model
+        vs = []
+        for (model, method), g in fa.groupby(["model", "method"]):
+            if method == "random":
+                continue
+            rnd = fa[(fa.model == model) & (fa.method == "random")].set_index("id")
+            g = g.set_index("id")
+            g = g.loc[rnd.index.intersection(g.index)]
+            rec = {"model": model, "method": method}
+            for k in ("comprehensiveness", "sufficiency"):
+                d = (g[k] - rnd.loc[g.index, k]).to_numpy()
+                boots = [d[rng.integers(0, len(d), len(d))].mean() for _ in range(2000)]
+                rec[f"{k}_diff"] = d.mean()
+                rec[f"{k}_lo"], rec[f"{k}_hi"] = np.percentile(boots, 2.5), np.percentile(boots, 97.5)
+            vs.append(rec)
+        save(pd.DataFrame(vs), "explain_faithfulness_vs_random")
         save(df, "explain_faithfulness")
         out["faithfulness"] = df
         t = df.copy()
@@ -437,7 +463,7 @@ def explanation_tables() -> dict[str, pd.DataFrame]:
                 {
                     "Explanation": [METHOD_NAMES[m] for m in order],
                     **{
-                        f"AUPRC {lab[:4]}.": [f"{piv.loc[m, ('auprc', lab)]:.3f}" for m in order]
+                        f"AUPRC {lab[:3]}.": [f"{piv.loc[m, ('auprc', lab)]:.3f}" for m in order]
                         for lab in ("entailment", "neutral", "contradiction")
                     },
                     "AUPRC all": [f"{piv.loc[m, ('auprc', 'all')]:.3f}" for m in order],
@@ -509,15 +535,122 @@ def explanation_tables() -> dict[str, pd.DataFrame]:
     return out
 
 
+def _macro_name(key: str) -> str:
+    r"""Turn ``a_b-c 2`` into a LaTeX-safe macro name ``\NumABCTwo`` (letters only)."""
+    digits = "Zero One Two Three Four Five Six Seven Eight Nine".split()
+    parts = re.split(r"[^A-Za-z0-9]+", key)
+    name = "".join(p[:1].upper() + p[1:] for p in parts if p)
+    return "\\Num" + "".join(digits[int(c)] if c.isdigit() else c for c in name)
+
+
+def numbers_macros() -> dict[str, str]:
+    """Write the number macros for the report and the README key-results table.
+
+    Outputs ``report/tables/numbers.tex`` (one macro per number quoted in prose) and
+    ``results/tables/readme_key_results.md``; every value is read from results/.
+    """
+    nums: dict[str, str] = {}
+    main = pd.read_csv(TAB / "main_results.csv").set_index("system")
+    for name, short in SHORT.items():
+        r = main.loc[name]
+        for k in ("dev_spearman", "test_spearman", "test_pearson", "sick_spearman", "paws_auc"):
+            nums[f"{short}{k}"] = f"{r[k]:.1f}"
+            nums[f"{short}{k}std"] = f"{r[k + '_std']:.1f}"
+        nums[f"{short}testmse"] = f"{r['test_mse']:.2f}"
+        nums[f"{short}pawsneg"] = f"{r['paws_mean_neg']:.2f}"
+        nums[f"{short}pawspos"] = f"{r['paws_mean_pos']:.2f}"
+    hp = pd.read_csv(TAB / "hp_search.csv")
+    for m in ("bi", "cross"):
+        b = hp[hp.model == m].iloc[0]
+        nums[f"hp{m}lr"] = f"{b.lr:.0e}".replace("e-0", "e-")
+        nums[f"hp{m}ep"] = str(int(b.epochs))
+        nums[f"hp{m}bs"] = str(int(b.batch_size))
+        nums[f"hp{m}range"] = f"{hp[hp.model == m].dev_spearman.max() - hp[hp.model == m].dev_spearman.min():.1f}"
+        nums[f"hp{m}n"] = str(int((hp.model == m).sum()))
+    runs = load_runs()
+    nums["traintimemin"] = f"{sum(r['train_time_s'] for r in runs) / 60:.0f}"
+    sig = pd.read_csv(TAB / "significance_summary.csv")
+    for _, r in sig.iterrows():
+        key = f"sig{SHORT[r.A]}vs{SHORT[r.B]}"
+        nums[key + "diff"] = f"{r['diff']:+.1f}"
+        nums[key + "lo"] = f"{r.lo:+.1f}"
+        nums[key + "hi"] = f"{r.hi:+.1f}"
+        nums[key + "p"] = "<0.001" if r.p_boot_max < 0.001 else f"{r.p_boot_max:.3f}"
+        nums[key + "pw"] = "<0.001" if r.p_will_max < 0.001 else f"{r.p_will_max:.3f}"
+    for f, prefix in (("ablation_pooling.csv", "pool"), ("ablation_data_size.csv", "data")):
+        df = pd.read_csv(TAB / f)
+        for _, r in df.iterrows():
+            if prefix == "pool":
+                nums[f"pool{r.pooling}zs"] = f"{r.zero_shot:.1f}"
+                nums[f"pool{r.pooling}ft"] = f"{r.fine_tuned:.1f}"
+            else:
+                nums[f"data{r.model}{int(r.fraction * 100)}"] = f"{r.dev_spearman:.1f}"
+    stats = json.loads((RES / "data_stats.json").read_text(encoding="utf-8"))
+    for split in ("train", "dev", "test"):
+        nums[f"n{split}"] = f"{stats['stsb_' + split]['pairs']:,}"
+    for name in ("error_summary.json", "alignment_stats.json"):
+        p = TAB / name
+        if p.exists():
+            d = json.loads(p.read_text(encoding="utf-8"))
+            for k, v in d.items():
+                if isinstance(v, (int, float)):
+                    nums[f"{name.split('_')[0]}{k}"] = f"{100 * v:.0f}" if isinstance(v, float) and v <= 1 else str(v)
+    if (TAB / "explain_faithfulness.csv").exists():
+        fa = pd.read_csv(TAB / "explain_faithfulness.csv")
+        for _, r in fa.iterrows():
+            for k, short_k in (("comprehensiveness", "comp"), ("sufficiency", "suff"),
+                               ("deletion_auc", "del"), ("insertion_auc", "ins")):
+                nums[f"faith {r.model} {r.method} {short_k}"] = f"{r[k]:.2f}"
+        pl = pd.read_csv(TAB / "explain_plausibility.csv")
+        for _, r in pl.iterrows():
+            nums[f"plaus {r.method} {r.label} auprc"] = f"{r.auprc:.2f}"
+            nums[f"plaus {r.method} {r.label} f1"] = f"{r.token_f1:.2f}"
+        lv = pd.read_csv(TAB / "explain_levels.csv")
+        for i, r in lv.iterrows():
+            nums[f"level {i} rho"] = f"{r.spearman:.1f}"
+        for _, r in pd.read_csv(TAB / "explain_faithfulness_vs_random.csv").iterrows():
+            for k, sk in (("comprehensiveness", "comp"), ("sufficiency", "suff")):
+                for part in ("diff", "lo", "hi"):
+                    nums[f"vsr {r.method} {sk} {part}"] = f"{r[f'{k}_{part}']:+.2f}"
+        al = json.loads((TAB / "alignment_stats.json").read_text(encoding="utf-8"))
+        nums["align assign diff"] = f"{al['greedy_vs_hungarian_assign_diff_mean']:.4f}"
+        for m in ("greedy", "hungarian"):
+            for lab, v in al["label_fractions"][m].items():
+                nums[f"align {m} {lab}"] = f"{100 * v:.0f}"
+    ex_path = RES / "explain_examples.json"
+    if ex_path.exists():
+        for name, e in json.loads(ex_path.read_text(encoding="utf-8")).items():
+            nums[f"ex {name} bi"] = f"{e['score']:.2f}"
+            nums[f"ex {name} cross"] = f"{e['cross_score']:.2f}"
+    TEX.mkdir(parents=True, exist_ok=True)
+    lines = [f"\\newcommand{{{_macro_name(k)}}}{{{v.replace('<', '$<$')}}}" for k, v in sorted(nums.items())]
+    header = "% generated by python -m src.analysis\n"
+    (TEX / "numbers.tex").write_text(header + "\n".join(lines) + "\n", encoding="utf-8")
+    save_json(nums, TAB / "numbers.json")
+
+    md = ["| System | Dev ρ | Test r | Test ρ | Test MSE | SICK-R ρ | PAWS AUC |", "|---|---|---|---|---|---|---|"]
+    for name in SYSTEMS:
+        r = main.loc[name]
+        md.append(
+            f"| {name} | {fmt(r.dev_spearman, r.dev_spearman_std)} | {fmt(r.test_pearson, r.test_pearson_std)} | "
+            f"{fmt(r.test_spearman, r.test_spearman_std)} | {fmt(r.test_mse, r.test_mse_std, 2)} | "
+            f"{fmt(r.sick_spearman, r.sick_spearman_std)} | {fmt(r.paws_auc, r.paws_auc_std)} |"
+        )
+    (TAB / "readme_key_results.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    return nums
+
+
 def main() -> None:
     """Build every table."""
     load_config()
     main_table()
+    ridge_table()
     hp_table()
     ablation_tables()
     significance()
     breakdowns()
     explanation_tables()
+    numbers_macros()
     print("tables written to", TAB, "and", TEX)
 
 

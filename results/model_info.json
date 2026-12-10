@@ -1,0 +1,16 @@
+{
+  "bi_encoder": {
+    "name": "sentence-transformers/all-MiniLM-L6-v2",
+    "params": 22713216,
+    "hidden": 384,
+    "layers": 6
+  },
+  "cross_encoder": {
+    "name": "microsoft/deberta-v3-small",
+    "params": 141305089,
+    "backbone_params": 141304320,
+    "embedding_params": 98380800,
+    "hidden": 768,
+    "layers": 6
+  }
+}

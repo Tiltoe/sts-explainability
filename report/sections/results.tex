@@ -1,0 +1,120 @@
+\section{Experimental setup}
+\textbf{Data.} STS-B official splits: \NumNtrain{} / \NumNdev{} / \NumNtest{} pairs (news, captions, forums). We
+use the \path{mteb/stsbenchmark-sts} mirror, which keeps the genre labels. Out-of-domain sets: SICK-R
+(9,927 pairs, 1--5 mapped to 0--5) and a label-balanced sample of 2,000 PAWS-Wiki test pairs. Explanation
+plausibility is measured on 500 e-SNLI test pairs.
+\textbf{Hyper-parameters} were tuned on dev with seed 42 (Table~\ref{tab:hp} in the appendix). For the
+bi-encoder we tried learning rates $\{1,2,5\}\times10^{-5}$, 2 or 4 epochs and batch sizes 16 or 32
+(\NumHpbin{} runs). For the cross-encoder we tried $\{1,3,5\}\times10^{-5}$, 2 or 3 epochs and batch size 16
+(\NumHpcrossn{} runs). Both selected \NumHpbilr, \NumHpbiep{} epochs, batch size \NumHpbibs{}. The grid is flat:
+the spread across configurations is only \NumHpbirange{} (bi) and \NumHpcrossrange{} (cross) Spearman points.
+All fine-tuning runs (grid, final, ablations) took \NumTraintimemin{} GPU-minutes on a laptop RTX 4070.
+
+\section{Results}
+\subsection{Score prediction (Q1, Q2)}
+\input{tables/main}
+Table~\ref{tab:main} shows a clear ladder. TF-IDF cosine is \emph{not} better than lemma Jaccard on test
+($\Delta\rho=\NumSigTFIDFvsJaccarddiff$, 95\% CI [\NumSigTFIDFvsJaccardlo, \NumSigTFIDFvsJaccardhi],
+$p=\NumSigTFIDFvsJaccardp$), although it was slightly better on dev. This is the only non-significant step. The
+Ridge model, driven mainly by TF-IDF cosine and noun overlap (Table~\ref{tab:ridge}), adds
+\NumSigRidgevsTFIDFdiff{} points. Zero-shot MiniLM gains another \NumSigMiniLMZSvsRidgediff{} points. Fine-tuning
+it adds \NumSigBiFTvsMiniLMZSdiff{} [\NumSigBiFTvsMiniLMZSlo, \NumSigBiFTvsMiniLMZShi], and the cross-encoder adds
+\NumSigCrossvsBiFTdiff{} [\NumSigCrossvsBiFTlo, \NumSigCrossvsBiFThi] over the fine-tuned bi-encoder. All these
+steps have $p<0.001$ under both tests for each of the three seeds (Table~\ref{tab:signif}). Seed variance is small
+(std $\le$ \NumCrosstestSpearmanstd{} points).
+
+\input{tables/significance}
+\input{tables/ood}
+
+\textbf{Out of domain} (Table~\ref{tab:ood}). On SICK-R the ranking is preserved
+(cross \NumCrosssickSpearman, bi \NumBiFTsickSpearman), but the absolute values are lower than on STS-B. PAWS is a
+failure for every model. Lexical baselines are at chance level (AUC $\approx 50$ by construction, since both
+sentences contain the same words). The neural models barely do better. \emph{Fine-tuning hurts}: the AUC drops
+from \NumMiniLMZSpawsAuc{} (zero-shot) to \NumBiFTpawsAuc{} (bi) and \NumCrosspawsAuc{} (cross). Every model gives
+PAWS \emph{non}-paraphrases a mean score between \NumTFIDFpawsneg{} and \NumRidgepawsneg, i.e.\ ``nearly equivalent''. STS-B rarely contains pairs
+where swapping two entities changes the meaning, so the training signal teaches models that near-identical
+bags of words are near-identical meanings.
+
+\input{tables/genre}
+\textbf{Genres and score ranges} (Tables~\ref{tab:genre}, \ref{tab:bins}). Captions are almost solved by every
+neural model. Fine-tuning helps mostly on \emph{news}, and the cross-encoder gains most on \emph{forums}, the
+hardest genre: its sentences are short, abstract and opinion-like. All models regress towards the mean. They
+over-estimate low-similarity pairs (positive bias in $[0,2)$) and under-estimate equivalent pairs (negative bias in
+$[4,5]$). The cross-encoder has the smallest bias in every bin except $[4,5]$.
+
+\subsection{Ablations}
+Each ablation changes one variable and is reported on dev with 3 seeds.
+\input{tables/abl_pooling}
+\textbf{Pooling and fine-tuning} (Table~\ref{tab:pooling}). Mean pooling is the best choice with and without
+fine-tuning. Fine-tuning helps mean pooling (\NumPoolmeanzs$\to$\NumPoolmeanft) and especially CLS pooling
+(\NumPoolclszs$\to$\NumPoolclsft). With max pooling, fine-tuning \emph{hurts} (\NumPoolmaxzs$\to$\NumPoolmaxft) and
+the seed variance is the highest. We hypothesise that the cosine of max-pooled vectors depends on a few extreme
+dimensions, so the MSE-on-cosine gradient flows through few tokens and pulls the encoder away from the
+mean-pooled geometry it was pre-trained for.
+
+\begin{figure}[t]\centering
+\includegraphics[width=.48\linewidth]{figures/data_size.pdf}\hfill
+\includegraphics[width=.5\linewidth]{figures/scatter.pdf}
+\caption{Left: dev Spearman versus training-set size (3 seeds; error bars = std). Right: predicted versus gold
+on STS-B test; red points are the errors with $|\hat y-y|>1$ analysed in Section~\ref{sec:errors}.}
+\label{fig:datasize}
+\end{figure}
+
+\textbf{Training-set size and architecture} (Fig.~\ref{fig:datasize}, Table~\ref{tab:datasize}). The
+bi-encoder starts from a strong sentence-embedding model and is already at \NumDatabiOneZero{} with 10\% of the
+data (575 pairs). The cross-encoder starts from a generic masked-language model and is \emph{worse} than the
+bi-encoder below 25\% (\NumDatacrossOneZero{} at 10\%). It overtakes the bi-encoder only with half of the data or
+more (\NumDatacrossFiveZero{} at 50\%, \NumDatacrossOneZeroZero{} at 100\%). The curve has not flattened, so more
+STS data would probably help the cross-encoder more. In other words, choosing between bi- and cross-encoder
+depends on how much labelled data is available, not only on the accuracy/speed trade-off.
+
+\subsection{Explanations (Q3)}
+\begin{figure}[t]\centering
+\includegraphics[width=.95\linewidth]{figures/alignment_examples.pdf}
+\caption{Word-cosine matrices of the fine-tuned MiniLM for the negation and PAWS demo examples. In the negation
+pair, \emph{not} has no counterpart (grey in the demo). In the PAWS pair, every word has a near-perfect match even
+though the roles are swapped: the alignment explains why the score is wrong, but cannot flag it.}
+\label{fig:align}
+\end{figure}
+\textbf{Word, phrase, sentence.} Table~\ref{tab:levels} turns each level into a similarity score. The
+soft word-level matching score (BERTScore-like) is almost as good as the pooled sentence cosine
+(\NumLevelZeroRho{} vs.\ \NumLevelFiveRho), so word alignments carry most of the information the model uses.
+Forcing a one-to-one assignment costs about two points (\NumLevelOneRho), and the chunk level is clearly worse
+(\NumLevelThreeRho). Averaging word vectors inside a chunk blurs them, and chunks without a match are penalised
+heavily. On dev, \NumAlignHungarianAligned\% of words are aligned, \NumAlignHungarianPartial\% partially aligned
+and \NumAlignHungarianUnaligned\% unaligned with the a-priori thresholds (0.70/0.45), which are therefore strict.
+
+\textbf{Greedy vs.\ Hungarian (ablation 4).} The two aligners return different assignments in
+\NumAlignmentsharePairsWhereAlignmentsDiffer\% of the 500 dev pairs. Yet the mean matched similarity differs by
+only \NumAlignAssignDiff{} cosine, the label proportions are identical to the percent, and both give the same
+correlation with gold and the same e-SNLI plausibility (AUPRC \NumPlausBiAlignDivergenceGreedyAllAuprc{} for
+both). This is a negative result: with contextual embeddings each word usually has one clearly best match, so the
+optimal assignment only reshuffles weak, low-similarity matches and brings nothing measurable over greedy.
+
+\input{tables/faithfulness}
+\textbf{Faithfulness} (Table~\ref{tab:faith}; differences to the random ranking with paired-bootstrap CIs are in
+\path{results/tables/explain_faithfulness_vs_random.csv}). \emph{Occlusion} is the most faithful method
+for both models. For the cross-encoder, comprehensiveness is \NumVsrCeOcclusionCompDiff{} above random
+[\NumVsrCeOcclusionCompLo, \NumVsrCeOcclusionCompHi] and sufficiency is \NumVsrCeOcclusionSuffDiff{} below it.
+This is partly by construction, since the metric uses the same perturbation (word deletion) that occlusion
+measures one word at a time. For the bi-encoder, \emph{alignment agreement} (the words with the best match) is
+clearly better than random (\NumVsrBiAlignAgreementCompDiff{} comprehensiveness
+[\NumVsrBiAlignAgreementCompLo, \NumVsrBiAlignAgreementCompHi]). Alignment \emph{divergence} is not: removing the
+words that differ changes the score less than removing those that match, so the score depends more on what is
+shared than on what differs. Two findings are negative. \emph{Integrated Gradients is less comprehensive than
+random} (\NumVsrCeIgCompDiff{} [\NumVsrCeIgCompLo, \NumVsrCeIgCompHi]). On the four demo examples IG does rank the decisive word first (\emph{not}, \emph{Three}), but it also gives a
+noticeable share of its mass to the final period. Our hypothesis is that the \texttt{[PAD]} baseline is far from
+any real sentence, and that deleting a word is a different intervention from moving its embedding towards
+\texttt{[PAD]}; testing other baselines (\texttt{[MASK]}, blurred embeddings) is left for future work. \emph{Attention} (last layer) is
+not more comprehensive than random (CI includes 0) but has better sufficiency (\NumVsrCeAttentionLastSuffDiff),
+and attention averaged over layers is indistinguishable from random. This matches the ``attention is not
+explanation'' debate \citep{jain2019attention,wiegreffe2019attention}.
+
+\input{tables/plausibility}
+\textbf{Plausibility} (Table~\ref{tab:plaus}). The ranking is almost reversed. Last-layer attention is the
+\emph{most} plausible method (AUPRC \NumPlausCeAttentionLastAllAuprc{} vs.\ \NumPlausRandomAllAuprc{} for random),
+followed by occlusion. IG is in the middle, and the alignment divergence is close to random overall. It is
+clearly better than random on contradictions, where the highlighted words are precisely the ones that differ,
+and every method is weakest on neutral pairs. Attention is therefore plausible but barely faithful, which is exactly the dissociation described by
+\citet{jacovi2020faithful}. For a user-facing demo, this argues for showing \emph{occlusion-checked} alignments
+rather than attention maps.

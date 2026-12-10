@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering\small
+\begin{tabular}{llrrrr}
+\toprule
+Model & Explanation & Comp. $\uparrow$ & Suff. $\downarrow$ & Del. AUC $\uparrow$ & Ins. AUC $\downarrow$ \\
+\midrule
+Bi-FT & Bi: alignment agreement & 1.09 & 1.57 & 1.45 & 1.22 \\
+Bi-FT & Bi: alignment divergence & 0.87 & 1.85 & 1.22 & 1.45 \\
+Bi-FT & Bi: occlusion & 1.25 & 0.77 & 1.42 & 0.50 \\
+Bi-FT & Random & 0.81 & 1.74 & 1.28 & 1.27 \\
+Cross & Cross: attention (last layer) & 0.90 & 1.57 & 1.19 & 0.91 \\
+Cross & Cross: attention (all layers) & 0.86 & 1.85 & 1.11 & 1.16 \\
+Cross & Cross: Integrated Gradients & 0.74 & 1.90 & 1.16 & 1.32 \\
+Cross & Cross: occlusion & 1.08 & 0.92 & 1.29 & 0.53 \\
+Cross & Random & 0.84 & 1.90 & 1.31 & 1.31 \\
+\bottomrule
+\end{tabular}
+\caption{Faithfulness on 300 STS-B dev pairs (absolute score change on the 0--5 scale when words are deleted; comprehensiveness/sufficiency averaged over $k\in\{10,20,30,50\}\%$).}
+\label{tab:faith}
+\end{table}

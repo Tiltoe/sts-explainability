@@ -1,0 +1,6 @@
+{
+  "bi_max_subwords": 70,
+  "cross_pair_max_subwords": 129,
+  "cross_pairs_over_128": 1,
+  "n_pairs": 8628
+}

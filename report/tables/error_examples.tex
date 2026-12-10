@@ -1,0 +1,18 @@
+\begin{table*}[t]\centering\small
+\begin{tabular}{@{}lp{4.6cm}p{4.6cm}rrp{2.6cm}@{}}
+\toprule
+& Sentence 1 & Sentence 2 & Gold & Pred. & Auto categories \\
+\midrule
+E1 & It's also a matter of taste. & It's definitely just a matter of preference. & 5.00 & 2.50 & Distant paraphrase, Annotation noise (suspected) \\
+E2 & I'm going to be very direct here. & I'm going to be blunt, here: You don't. & 4.00 & 1.72 & Negation, Distant paraphrase \\
+E3 & The man has a orange shirt. & The woman has a orange shirt. & 3.40 & 2.03 & Antonyms \\
+E4 & A woman opens a window. & A woman is looking out a window. & 2.00 & 3.80 & Short sentence, Annotation noise (suspected) \\
+E5 & A black and white photo of a love seat. & Black and white photo of couch with purse at one end. & 3.40 & 1.17 & Numbers / quantities \\
+E6 & Afghan police kill 5 Taliban fighters & 5 Taliban, 5 Afghan police killed in ambushes & 2.20 & 4.33 & Annotation noise (suspected) \\
+E7 & Three sheep on a dirt road viewed from a passenger vehicle. & Three sheep on a dirt road shot from a car. & 2.20 & 4.32 & Annotation noise (suspected) \\
+E8 & The house is built by James Paine and designed by William Booth . & The house was designed by James Paine and was built by William Booth . & 0.00 & 4.90 & Role inversion \\
+\bottomrule
+\end{tabular}
+\caption{Commented errors of the cross-encoder (seed 42). Gold and predictions from \texttt{results/error\_annotations.csv}.}
+\label{tab:examples}
+\end{table*}

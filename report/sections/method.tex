@@ -1,0 +1,101 @@
+\section{Introduction}
+Semantic Textual Similarity (STS) asks how close two sentences are in meaning on a graded 0--5 scale
+\citep{cer2017semeval}. Fine-tuned Transformers now reach high correlations with human judgements on the STS
+Benchmark (STS-B), but a bare number is hard to trust. The user cannot tell whether ``3.1'' comes from a shared
+subject and a different action, or from surface overlap that hides a negation. Interpretable STS
+\citep{agirre2016ists,lopezgazpio2017ists} addressed this with supervised chunk alignments. Most recent STS systems,
+however, are opaque sentence encoders \citep{reimers2019sbert} or cross-encoders.
+
+This project builds an STS system that \emph{predicts} a score and \emph{explains} it by highlighting the concepts
+that agree and those that differ, at word, phrase and sentence level. We ask four questions:
+\textbf{(Q1)} how far a ladder of five models goes, from lemma overlap to a fine-tuned cross-encoder, and whether
+each step is statistically significant;
+\textbf{(Q2)} how the best models hold up out of domain (SICK-R) and on adversarial word-order swaps (PAWS);
+\textbf{(Q3)} whether the explanations are \emph{faithful} to the model, i.e.\ whether removing what they highlight
+changes the score, and \emph{plausible}, i.e.\ whether they match what humans highlight;
+\textbf{(Q4)} which linguistic phenomena cause the remaining errors.
+Everything is computed from saved per-example predictions. We report negative and non-significant results as well.
+
+\section{Related work}
+\paragraph{STS and sentence encoders.} The STS Benchmark collects English STS shared-task data from 2012--2017 in
+three genres (news, captions, forums) with official splits \citep{cer2017semeval}. SICK \citep{marelli2014sick}
+provides 1--5 relatedness scores on simpler image-caption-like sentences. PAWS \citep{zhang2019paws} contains
+pairs with high lexical overlap, built by word swapping and back-translation, which bag-of-words models cannot
+separate. Sentence-BERT \citep{reimers2019sbert} fine-tunes siamese BERT encoders \citep{devlin2019bert} with a
+cosine regression objective, so similarity costs a single dot product. Cross-encoders, which read both
+sentences jointly, are more accurate but cost one forward pass per pair. We use compact backbones: MiniLM, obtained
+by deep self-attention distillation \citep{wang2020minilm}, and DeBERTa-v3 \citep{he2021deberta,he2023debertav3}.
+BERTScore \citep{zhang2020bertscore} matches contextual token embeddings greedily, which motivates our word-level
+alignment score.
+
+\paragraph{Explaining similarity.} The SemEval-2016 interpretable STS task \citep{agirre2016ists} annotated chunk
+alignments with relation types and scores, and \citet{lopezgazpio2017ists} showed in a user study that such
+explanations help people. For siamese encoders, \citet{moeller2023siamese} extend integrated gradients to
+token-pair attributions, and \citet{opitz2022s3bert} decompose SBERT embeddings into sub-spaces tied to meaning
+features such as negation or semantic roles. Our alignment explanations are unsupervised and do not need
+re-training. Like iSTS, they work at word and chunk level.
+
+\paragraph{Attribution and its evaluation.} Integrated Gradients (IG) \citep{sundararajan2017ig} satisfies
+completeness: the attributions sum to $f(x)-f(x')$. We use the Captum implementation \citep{kokhlikyan2020captum}.
+Whether attention weights explain predictions is disputed
+\citep{jain2019attention,wiegreffe2019attention}, so we compare raw attention against gradient and occlusion
+methods. \citet{jacovi2020faithful} separate faithfulness (does the explanation reflect the model's reasoning?)
+from plausibility (does it convince humans?). ERASER \citep{deyoung2020eraser} measures faithfulness with
+comprehensiveness and sufficiency. Deletion and insertion curves come from vision \citep{petsiuk2018rise}. Human
+rationales such as the e-SNLI highlights \citep{camburu2018esnli}, collected on SNLI \citep{bowman2015snli}, serve
+as plausibility references.
+
+\paragraph{Significance.} Correlations of two systems on the same test set are dependent. Following
+\citet{graham2014testing} we use the Williams test \citep{steiger1980tests}, together with a paired bootstrap
+\citep{koehn2004significance,efron1993bootstrap}.
+
+\section{Method}
+\subsection{Score models}
+\textbf{(1) Jaccard}: $5\cdot|L_1\cap L_2|/|L_1\cup L_2|$ over spaCy lemmas (no punctuation).
+\textbf{(2a) TF-IDF}: cosine of uni+bigram TF-IDF vectors (IDF fitted on training sentences), $\times5$.
+\textbf{(2b) Ridge}: linear regression on five standardised features, namely TF-IDF cosine, lemma Jaccard,
+relative length difference, noun/proper-noun lemma overlap and number overlap. $\alpha$ is chosen on dev.
+\textbf{(3) Zero-shot bi-encoder}: \texttt{all-MiniLM-L6-v2} (6 layers, 384 dimensions), mean pooling,
+$\hat y=\mathrm{clip}(5\cos(u,v),0,5)$.
+\textbf{(4) Fine-tuned bi-encoder}: the same network trained with $\mathcal{L}=(\cos(u,v)-y/5)^2$
+\citep{reimers2019sbert}.
+\textbf{(5) Cross-encoder}: \texttt{deberta-v3-small} reads \texttt{[CLS]}~$s_1$~\texttt{[SEP]}~$s_2$, and a linear
+head on the \texttt{[CLS]} state gives a logit $z$ with $\hat y=5\sigma(z)$, trained with binary cross-entropy
+against the soft target $y/5$. Models 4--5 use our own PyTorch loop: AdamW (weight decay 0.01, none on
+biases/LayerNorm), linear warm-up on 10\% of the steps then linear decay, gradient clipping at 1, bf16 autocast,
+seeded data order. The last epoch is kept and the number of epochs is a tuned hyper-parameter.
+
+\subsection{Explanations}
+\paragraph{Word alignment (bi-encoder).} Each sentence is split into words. The contextual embedding of a word is
+the mean of its sub-word states in the fine-tuned MiniLM. We compute the cosine matrix $S\in\mathbb{R}^{n\times m}$
+and a one-to-one alignment, either \emph{greedy} (repeatedly take the largest free cell) or \emph{Hungarian}
+(maximum total similarity, \citealp{kuhn1955hungarian}). A word is \emph{aligned} (green) if its match has
+$S_{ij}\ge0.70$, \emph{partially aligned / differs} (red) if $0.45\le S_{ij}<0.70$, and \emph{unaligned} (grey)
+otherwise or if it has no match. The two thresholds are fixed a priori and can be changed in the demo. The
+\emph{divergence} of a word, $1-\max_j S_{ij}$, ranks the words that drive the pair apart.
+\paragraph{Phrase and sentence level.} Phrase units are spaCy noun chunks plus each remaining content word,
+including negation particles, so that \emph{not} is a unit of its own. A chunk vector is the mean of its word
+vectors. Chunks are aligned and labelled like words. The sentence level is the pooled cosine, i.e.\ the model score.
+For each level we derive a similarity, namely the soft word-match F1 (BERTScore-style), the mean similarity of 1-1
+word matches, the chunk score (matched-chunk similarity divided by the larger chunk count) and the pooled cosine,
+and we correlate it with gold.
+\paragraph{Attributions (cross-encoder).} \emph{IG} on the input embeddings with 32 steps. The baseline replaces
+every non-special token by \texttt{[PAD]} and the target is the logit. Sub-word attributions are summed per word.
+\emph{Occlusion} is the score change when one word is deleted (applied to both models). \emph{Attention}: the
+\texttt{[CLS]} row of the last layer, or averaged over layers, with heads averaged.
+\paragraph{Faithfulness.} Words of both sentences are ranked jointly by $|$importance$|$, and \emph{removing} a word
+means deleting it from the string. On the 0--5 scale, comprehensiveness is $|f(x)-f(x\setminus r_k)|$ (higher is
+better) and sufficiency is $|f(x)-f(r_k)|$ (lower is better), averaged over $k\in\{10,20,30,50\}\%$
+\citep{deyoung2020eraser}. The deletion (insertion) AUC is the area under $|f(x)-f(\cdot)|$ as the top-$q$ words
+are removed (kept), $q\in[0,1]$. A random ranking is the reference. We use 300 STS-B dev pairs.
+\paragraph{Plausibility.} On 500 e-SNLI test pairs, the word scores are compared with the union of the three
+annotators' highlights, using AUPRC and token-F1 of the top-$k$ words, where $k$ is the mean rationale proportion
+times the length. e-SNLI highlights mark the words that decide an NLI label, not an STS score, so this is only a
+proxy. We report it separately for entailment, neutral and contradiction.
+
+\subsection{Evaluation protocol}
+All choices are made on STS-B dev. Test is predicted once, by the final runs. Neural configurations are trained
+with seeds 13, 42 and 1234, and we report mean $\pm$ standard deviation. Significance on test: a paired bootstrap
+(2,000 resamples) of the Spearman difference with a 95\% percentile CI, and the Williams $t$-test on dependent
+correlations (on Pearson, and on Spearman via ranks). We compare seed-matched runs and report the \emph{largest}
+$p$ over seeds. Errors are broken down by genre and by gold-score range.

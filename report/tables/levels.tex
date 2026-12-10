@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrr}
+\toprule
+Level & $r$ & $\rho$ \\
+\midrule
+Word (soft max-match F1) & 90.2 & 89.8 \\
+Word (Hungarian 1-1 mean cos) & 88.6 & 88.0 \\
+Word (greedy 1-1 mean cos) & 88.5 & 88.0 \\
+Chunk (Hungarian) & 82.3 & 82.4 \\
+Chunk (greedy) & 82.3 & 82.4 \\
+Sentence (pooled cosine) & 90.9 & 90.6 \\
+\bottomrule
+\end{tabular}
+\caption{Similarity derived from each alignment level vs. gold on 500 STS-B dev pairs (fine-tuned MiniLM embeddings).}
+\label{tab:levels}
+\end{table}

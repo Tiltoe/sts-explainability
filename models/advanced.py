@@ -79,7 +79,7 @@ class BiEncoder(nn.Module):
         self.model_name = model_name
         self.pooling = pooling
         self.max_len = max_len
-        self.backbone = backbone if backbone is not None else AutoModel.from_pretrained(model_name)
+        self.backbone = backbone if backbone is not None else AutoModel.from_pretrained(model_name, dtype=torch.float32)
         self.tokenizer = tokenizer if tokenizer is not None else AutoTokenizer.from_pretrained(model_name)
 
     @property
@@ -180,7 +180,7 @@ class CrossEncoder(nn.Module):
         self.backbone = (
             backbone
             if backbone is not None
-            else AutoModel.from_pretrained(model_name, attn_implementation=attn_implementation)
+            else AutoModel.from_pretrained(model_name, attn_implementation=attn_implementation, dtype=torch.float32)
         )
         self.tokenizer = tokenizer if tokenizer is not None else AutoTokenizer.from_pretrained(model_name)
         hidden = self.backbone.config.hidden_size

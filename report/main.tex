@@ -1,0 +1,56 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.1cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\setlength{\tabcolsep}{4.5pt}
+\usepackage{url}
+\def\UrlBreaks{\do\_\do/\do-}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{caption}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=*}
+\captionsetup{font=small}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\input{tables/numbers}
+
+\title{Explainable Semantic Textual Similarity:\\
+\large Scoring, Aligning and Attributing with Compact Transformers}
+\author{Eliott Beghin \\ \small CentraleSupélec --- NLP course final project (Option 6)}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent We build a Semantic Textual Similarity (STS) system that predicts a 0--5 score and explains it by
+marking which concepts of two sentences agree and which differ, at word, phrase and sentence level. On the STS
+Benchmark, a ladder of five models climbs from lemma Jaccard (test Spearman \NumJaccardtestSpearman) to a fine-tuned
+DeBERTa-v3-small cross-encoder (\NumCrosstestSpearman{}~$\pm$~\NumCrosstestSpearmanstd{} over three seeds). Every
+step but one is significant under a paired bootstrap and the Williams test. The models collapse on PAWS word-order
+swaps, where every model gives non-paraphrases a mean score of at least \NumTFIDFpawsneg. Fine-tuning on STS-B even lowers the PAWS
+ROC-AUC (from \NumMiniLMZSpawsAuc{} to \NumCrosspawsAuc). Word alignments from a fine-tuned MiniLM bi-encoder
+expose differences such as negation or changed numbers. Greedy and Hungarian alignment are practically identical.
+On the faithfulness side, word occlusion is the only explanation that clearly beats a random ranking. Integrated
+Gradients with a \texttt{[PAD]} baseline is \emph{less} comprehensive than random. Raw attention is the most
+plausible explanation against e-SNLI human highlights, yet barely faithful. A pre-annotated analysis of
+\NumErrornErrors{} errors identifies named entities, role inversions, distant paraphrases and doubtful gold
+scores as the main failure modes. All tables can be recomputed on CPU from released per-example predictions.
+\end{abstract}
+
+\input{sections/method}
+\input{sections/results}
+\input{sections/errors}
+\input{sections/discussion}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+\input{sections/appendix}
+\end{document}

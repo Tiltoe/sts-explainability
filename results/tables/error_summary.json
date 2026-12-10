@@ -1,0 +1,21 @@
+{
+  "n_errors": 221,
+  "n_stsb": 181,
+  "n_paws": 40,
+  "over": 143,
+  "under": 78,
+  "stsb_error_rate": 0.1312545322697607,
+  "by_genre": {
+    "forums": 79,
+    "captions": 59,
+    "news": 43
+  },
+  "multi_label_share": 0.39819004524886875,
+  "rate_captions": 0.0944,
+  "rate_news": 0.086,
+  "rate_forums": 0.3110236220472441,
+  "stsb_over": 103,
+  "stsb_under": 78,
+  "noise_only": 22,
+  "noise_any": 63
+}

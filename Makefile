@@ -38,6 +38,7 @@ app:
 
 report:           ## figures + LaTeX -> report.pdf (needs latexmk or Docker)
 	$(PY) report/make_figures.py
+	$(PY) report/fill_readme.py
 	cd report && latexmk -pdf -interaction=nonstopmode main.tex && cp main.pdf ../report.pdf
 
 docker:

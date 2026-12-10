@@ -1,0 +1,44 @@
+\section{Discussion}
+\paragraph{What the explanations are good for.} Word alignment is cheap: one forward pass per sentence, which is
+why it runs in the CPU demo. It is readable, and the alignment-based word score correlates with gold almost as
+well as the model itself (Table~\ref{tab:levels}). It correctly isolates a negation, a changed number or a
+changed noun (Fig.~\ref{fig:align}, E1, E3). Its faithfulness is mixed, though. The words it marks as
+\emph{agreeing} do drive the bi-encoder score, but the words it marks as \emph{differing} affect the score no more
+than random words. The demo should therefore not suggest that red words ``cost'' a given number of points.
+Occlusion, which explicitly measures the score drop, is the most faithful option for both architectures and
+remains affordable for short sentences.
+
+\paragraph{Limitations.}
+(i) Plausibility is measured against e-SNLI rationales, which explain \emph{entailment} labels, not graded
+similarity, so it is only a proxy.
+(ii) The faithfulness metrics delete words, which favours occlusion by construction and yields ungrammatical
+inputs (out of distribution). An evaluation that retrains on masked inputs (ROAR-style) would be more neutral.
+(iii) IG was run with a single baseline (\texttt{[PAD]}) and 32 steps.
+(iv) The alignment thresholds (0.70/0.45) were fixed a priori, not tuned. They label half of the words as
+unaligned, which is strict.
+(v) Hyper-parameters were tuned with a single seed, and the HP grid is small. The 3-seed std of the final models
+($\le$ \NumCrosstestSpearmanstd{} points) is smaller than the gaps we interpret.
+(vi) The error categories are automatic pre-annotations; their precision is unknown until the human review of
+\texttt{results/error\_annotations.csv}.
+(vii) PAWS and SICK were only used as stress tests. We did not train on them.
+
+\paragraph{Ethics and responsible use.} STS models are used in duplicate detection, plagiarism checks, grading,
+search and moderation. Our PAWS results show that a high score does \emph{not} mean the two sentences say the same
+thing: swapping who did what to whom goes unnoticed. Using such scores for decisions about people, e.g.\
+plagiarism accusations or automatic grading, would therefore be unsafe without a human in the loop. Explanations
+help, but they can also create unwarranted trust. Attention maps look convincing but are not faithful, and
+alignments look perfect on role-swapped pairs. STS-B contains news headlines and forum posts about real events
+and people, and the pre-trained encoders carry the biases of their web-scale training data. The man/woman example
+(E3) shows the model treating gender as a large semantic difference, an effect that could matter in
+person-related applications. All data are public research datasets. No personal data were collected. All fine-tuning
+runs together took \NumTraintimemin{} minutes on one laptop GPU.
+
+\section{Conclusion}
+On STS-B, a fine-tuned \texttt{deberta-v3-small} cross-encoder reaches a test Spearman of
+\NumCrosstestSpearman~$\pm$~\NumCrosstestSpearmanstd, significantly above a fine-tuned MiniLM bi-encoder
+(\NumBiFTtestSpearman) and every simpler baseline. Its advantage depends on training data: with 10\% of the data
+it is worse than the bi-encoder. All models fail on PAWS role swaps, and fine-tuning on STS-B makes this worse.
+For explanations, word alignment gives an intuitive agree/differ picture at negligible cost, the Hungarian
+algorithm brings nothing over greedy, occlusion is the most faithful attribution, and the most human-like
+explanation (attention) is among the least faithful. The released code, per-example predictions, explanation
+CSVs and the pre-annotated error sheet make every number in this report reproducible on a CPU.

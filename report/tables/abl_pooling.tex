@@ -1,0 +1,14 @@
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrr}
+\toprule
+Pooling & Zero-shot $\rho$ & Fine-tuned $\rho$ \\
+\midrule
+mean & 86.7 & 89.6 $\pm$ 0.2 \\
+cls & 79.7 & 86.6 $\pm$ 0.1 \\
+max & 82.6 & 77.1 $\pm$ 0.6 \\
+\bottomrule
+\end{tabular}
+\caption{Ablation 1 (pooling) and 2 (fine-tuning): MiniLM bi-encoder, dev Spearman $\times100$. Only the pooling (row) or the fine-tuning (column) changes.}
+\label{tab:pooling}
+\end{table}

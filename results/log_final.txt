@@ -1,0 +1,77 @@
+device: cuda
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|##########| 103/103 [00:00<00:00, 2097.59it/s]
+  [bi_mean_lr5e-05_ep2_bs16_frac1_seed13] {'epoch': 1, 'train_loss': 0.02271772251697257, 'dev_pearson': 89.76521713958047, 'dev_spearman': 89.44631635695646}
+  [bi_mean_lr5e-05_ep2_bs16_frac1_seed13] {'epoch': 2, 'train_loss': 0.012260001584784025, 'dev_pearson': 89.7456923771758, 'dev_spearman': 89.46090088062178}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|##########| 1/1 [00:00<00:00,  9.37it/s]Writing model shards: 100%|##########| 1/1 [00:00<00:00,  9.35it/s]
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|##########| 103/103 [00:00<00:00, 2176.56it/s]
+  [bi_mean_lr5e-05_ep2_bs16_frac1_seed42] {'epoch': 1, 'train_loss': 0.023015030891272343, 'dev_pearson': 89.84878755543772, 'dev_spearman': 89.62163317065584}
+  [bi_mean_lr5e-05_ep2_bs16_frac1_seed42] {'epoch': 2, 'train_loss': 0.012286068362623661, 'dev_pearson': 90.05905094706571, 'dev_spearman': 89.83282005746811}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|##########| 1/1 [00:00<00:00, 10.98it/s]
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|##########| 103/103 [00:00<00:00, 2057.55it/s]
+  [bi_mean_lr5e-05_ep2_bs16_frac1_seed1234] {'epoch': 1, 'train_loss': 0.02306508065149602, 'dev_pearson': 89.92471802964126, 'dev_spearman': 89.7207642320185}
+  [bi_mean_lr5e-05_ep2_bs16_frac1_seed1234] {'epoch': 2, 'train_loss': 0.012174625729676336, 'dev_pearson': 89.89187090120147, 'dev_spearman': 89.62897434853342}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|##########| 1/1 [00:00<00:00,  9.24it/s]Writing model shards: 100%|##########| 1/1 [00:00<00:00,  9.21it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/102 [00:00<?, ?it/s]Loading weights: 100%|##########| 102/102 [00:00<00:00, 1408.34it/s]
+[transformers] [1mDebertaV2Model LOAD REPORT[0m from: microsoft/deberta-v3-small
+Key                                     | Status     |  | 
+----------------------------------------+------------+--+-
+mask_predictions.dense.weight           | UNEXPECTED |  | 
+mask_predictions.classifier.bias        | UNEXPECTED |  | 
+mask_predictions.LayerNorm.bias         | UNEXPECTED |  | 
+lm_predictions.lm_head.dense.weight     | UNEXPECTED |  | 
+mask_predictions.classifier.weight      | UNEXPECTED |  | 
+lm_predictions.lm_head.LayerNorm.weight | UNEXPECTED |  | 
+lm_predictions.lm_head.LayerNorm.bias   | UNEXPECTED |  | 
+mask_predictions.LayerNorm.weight       | UNEXPECTED |  | 
+lm_predictions.lm_head.bias             | UNEXPECTED |  | 
+mask_predictions.dense.bias             | UNEXPECTED |  | 
+lm_predictions.lm_head.dense.bias       | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+  [cross_lr5e-05_ep2_bs16_frac1_seed13] {'epoch': 1, 'train_loss': 0.5683509664403068, 'dev_pearson': 90.04346185797439, 'dev_spearman': 89.84868052907645}
+  [cross_lr5e-05_ep2_bs16_frac1_seed13] {'epoch': 2, 'train_loss': 0.52166327279475, 'dev_pearson': 91.00131904915378, 'dev_spearman': 90.75636539823917}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|##########| 1/1 [00:00<00:00,  1.29it/s]Writing model shards: 100%|##########| 1/1 [00:00<00:00,  1.29it/s]
+Loading weights:   0%|          | 0/102 [00:00<?, ?it/s]Loading weights:  79%|#######9  | 81/102 [00:00<00:00, 795.16it/s]Loading weights: 100%|##########| 102/102 [00:00<00:00, 789.28it/s]
+[transformers] [1mDebertaV2Model LOAD REPORT[0m from: microsoft/deberta-v3-small
+Key                                     | Status     |  | 
+----------------------------------------+------------+--+-
+mask_predictions.dense.weight           | UNEXPECTED |  | 
+mask_predictions.classifier.bias        | UNEXPECTED |  | 
+mask_predictions.LayerNorm.bias         | UNEXPECTED |  | 
+lm_predictions.lm_head.dense.weight     | UNEXPECTED |  | 
+mask_predictions.classifier.weight      | UNEXPECTED |  | 
+lm_predictions.lm_head.LayerNorm.weight | UNEXPECTED |  | 
+lm_predictions.lm_head.LayerNorm.bias   | UNEXPECTED |  | 
+mask_predictions.LayerNorm.weight       | UNEXPECTED |  | 
+lm_predictions.lm_head.bias             | UNEXPECTED |  | 
+mask_predictions.dense.bias             | UNEXPECTED |  | 
+lm_predictions.lm_head.dense.bias       | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+  [cross_lr5e-05_ep2_bs16_frac1_seed42] {'epoch': 1, 'train_loss': 0.575644814554188, 'dev_pearson': 89.79794922086977, 'dev_spearman': 89.73369504067549}
+  [cross_lr5e-05_ep2_bs16_frac1_seed42] {'epoch': 2, 'train_loss': 0.5252846299774117, 'dev_pearson': 90.57733764735943, 'dev_spearman': 90.38991631087951}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|##########| 1/1 [00:01<00:00,  1.18s/it]Writing model shards: 100%|##########| 1/1 [00:01<00:00,  1.18s/it]
+Loading weights:   0%|          | 0/102 [00:00<?, ?it/s]Loading weights: 100%|##########| 102/102 [00:00<00:00, 1037.61it/s]
+[transformers] [1mDebertaV2Model LOAD REPORT[0m from: microsoft/deberta-v3-small
+Key                                     | Status     |  | 
+----------------------------------------+------------+--+-
+mask_predictions.dense.weight           | UNEXPECTED |  | 
+mask_predictions.classifier.bias        | UNEXPECTED |  | 
+mask_predictions.LayerNorm.bias         | UNEXPECTED |  | 
+lm_predictions.lm_head.dense.weight     | UNEXPECTED |  | 
+mask_predictions.classifier.weight      | UNEXPECTED |  | 
+lm_predictions.lm_head.LayerNorm.weight | UNEXPECTED |  | 
+lm_predictions.lm_head.LayerNorm.bias   | UNEXPECTED |  | 
+mask_predictions.LayerNorm.weight       | UNEXPECTED |  | 
+lm_predictions.lm_head.bias             | UNEXPECTED |  | 
+mask_predictions.dense.bias             | UNEXPECTED |  | 
+lm_predictions.lm_head.dense.bias       | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+  [cross_lr5e-05_ep2_bs16_frac1_seed1234] {'epoch': 1, 'train_loss': 0.5703955526153247, 'dev_pearson': 90.32345042435477, 'dev_spearman': 90.18070264373918}
+  [cross_lr5e-05_ep2_bs16_frac1_seed1234] {'epoch': 2, 'train_loss': 0.5221627589729098, 'dev_pearson': 90.8297843565702, 'dev_spearman': 90.63971318260862}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|##########| 1/1 [00:01<00:00,  1.24s/it]Writing model shards: 100%|##########| 1/1 [00:01<00:00,  1.24s/it]

@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+System & Dev $\rho$ & Test $r$ & Test $\rho$ & Test MSE \\
+\midrule
+Jaccard (lemmas) & 67.6 & 59.2 & 58.4 & 1.72 \\
+TF-IDF cosine & 68.9 & 57.4 & 56.1 & 1.90 \\
+TF-IDF + Ridge & 74.6 & 66.5 & 66.2 & 1.36 \\
+MiniLM zero-shot & 86.7 & 82.9 & 82.0 & 0.92 \\
+MiniLM fine-tuned (bi) & 89.6 $\pm$ 0.2 & 86.1 $\pm$ 0.1 & 85.8 $\pm$ 0.2 & 0.67 $\pm$ 0.01 \\
+DeBERTa-v3-small (cross) & 90.6 $\pm$ 0.2 & 89.3 $\pm$ 0.3 & 88.8 $\pm$ 0.3 & 0.47 $\pm$ 0.01 \\
+\bottomrule
+\end{tabular}
+\caption{STS-B results (Pearson $r$ and Spearman $\rho$ $\times100$, MSE on the 0--5 scale). Neural models: mean $\pm$ std over 3 seeds; other systems are deterministic.}
+\label{tab:main}
+\end{table}

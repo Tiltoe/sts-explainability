@@ -1,0 +1,15 @@
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrrr}
+\toprule
+Train fraction & Pairs & Bi-encoder $\rho$ & Cross-encoder $\rho$ \\
+\midrule
+10\% & 575 & 88.3 $\pm$ 0.4 & 85.6 $\pm$ 0.8 \\
+25\% & 1437 & 88.9 $\pm$ 0.1 & 88.8 $\pm$ 0.2 \\
+50\% & 2874 & 89.2 $\pm$ 0.1 & 89.8 $\pm$ 0.3 \\
+100\% & 5749 & 89.6 $\pm$ 0.2 & 90.6 $\pm$ 0.2 \\
+\bottomrule
+\end{tabular}
+\caption{Ablation 3: training-set size (score-stratified subsample), dev Spearman $\times100$, mean $\pm$ std over 3 seeds.}
+\label{tab:datasize}
+\end{table}

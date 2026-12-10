@@ -1,0 +1,227 @@
+device: cuda
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|##########| 103/103 [00:00<00:00, 2056.31it/s]
+  [bi_cls_lr5e-05_ep2_bs16_frac1_seed13] {'epoch': 1, 'train_loss': 0.03496121394241022, 'dev_pearson': 86.12003832184102, 'dev_spearman': 86.51202164954711}
+  [bi_cls_lr5e-05_ep2_bs16_frac1_seed13] {'epoch': 2, 'train_loss': 0.02383870061279999, 'dev_pearson': 85.86714391954139, 'dev_spearman': 86.49752772558566}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|##########| 103/103 [00:00<00:00, 1616.31it/s]
+  [bi_max_lr5e-05_ep2_bs16_frac1_seed13] {'epoch': 1, 'train_loss': 0.06894645117895884, 'dev_pearson': 72.46027791350812, 'dev_spearman': 72.47852049320086}
+  [bi_max_lr5e-05_ep2_bs16_frac1_seed13] {'epoch': 2, 'train_loss': 0.035263927397318186, 'dev_pearson': 76.80203266462688, 'dev_spearman': 76.67748040944392}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|##########| 103/103 [00:00<00:00, 1123.93it/s]
+  [bi_mean_lr5e-05_ep2_bs16_frac0.1_seed13] {'epoch': 1, 'train_loss': 0.026445766548729606, 'dev_pearson': 88.53552228204711, 'dev_spearman': 87.93786295735907}
+  [bi_mean_lr5e-05_ep2_bs16_frac0.1_seed13] {'epoch': 2, 'train_loss': 0.012298927564794818, 'dev_pearson': 88.6602259430702, 'dev_spearman': 88.16328330190117}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|##########| 103/103 [00:00<00:00, 2196.42it/s]
+  [bi_mean_lr5e-05_ep2_bs16_frac0.25_seed13] {'epoch': 1, 'train_loss': 0.024970175988144345, 'dev_pearson': 89.42279855480336, 'dev_spearman': 89.10097424916984}
+  [bi_mean_lr5e-05_ep2_bs16_frac0.25_seed13] {'epoch': 2, 'train_loss': 0.012081534286133117, 'dev_pearson': 89.36385205851462, 'dev_spearman': 88.99234610113945}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|##########| 103/103 [00:00<00:00, 2173.60it/s]
+  [bi_mean_lr5e-05_ep2_bs16_frac0.5_seed13] {'epoch': 1, 'train_loss': 0.02401831738340358, 'dev_pearson': 89.63005517809307, 'dev_spearman': 89.29515119514781}
+  [bi_mean_lr5e-05_ep2_bs16_frac0.5_seed13] {'epoch': 2, 'train_loss': 0.0122268736258977, 'dev_pearson': 89.58956445747998, 'dev_spearman': 89.32385019914993}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|##########| 103/103 [00:00<00:00, 2059.05it/s]
+  [bi_cls_lr5e-05_ep2_bs16_frac1_seed42] {'epoch': 1, 'train_loss': 0.03499073145600657, 'dev_pearson': 86.08800156957122, 'dev_spearman': 86.59645022187097}
+  [bi_cls_lr5e-05_ep2_bs16_frac1_seed42] {'epoch': 2, 'train_loss': 0.024234543438069522, 'dev_pearson': 85.9008743419392, 'dev_spearman': 86.67733981959434}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|##########| 103/103 [00:00<00:00, 1760.40it/s]
+  [bi_max_lr5e-05_ep2_bs16_frac1_seed42] {'epoch': 1, 'train_loss': 0.07057226301015665, 'dev_pearson': 74.04441999022981, 'dev_spearman': 73.93682040127007}
+  [bi_max_lr5e-05_ep2_bs16_frac1_seed42] {'epoch': 2, 'train_loss': 0.03596590504101995, 'dev_pearson': 78.24763956199229, 'dev_spearman': 77.8378485489289}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|##########| 103/103 [00:00<00:00, 2201.02it/s]
+  [bi_mean_lr5e-05_ep2_bs16_frac0.1_seed42] {'epoch': 1, 'train_loss': 0.026018416897083323, 'dev_pearson': 88.34074418432475, 'dev_spearman': 87.69489705266308}
+  [bi_mean_lr5e-05_ep2_bs16_frac0.1_seed42] {'epoch': 2, 'train_loss': 0.013346414838451892, 'dev_pearson': 88.5634547491009, 'dev_spearman': 87.98238709132062}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|##########| 103/103 [00:00<00:00, 1872.04it/s]
+  [bi_mean_lr5e-05_ep2_bs16_frac0.25_seed42] {'epoch': 1, 'train_loss': 0.02584673710581329, 'dev_pearson': 89.21651353135935, 'dev_spearman': 88.8635407903746}
+  [bi_mean_lr5e-05_ep2_bs16_frac0.25_seed42] {'epoch': 2, 'train_loss': 0.012879958039977484, 'dev_pearson': 89.13541410542634, 'dev_spearman': 88.77121971637554}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|##########| 103/103 [00:00<00:00, 2048.03it/s]
+  [bi_mean_lr5e-05_ep2_bs16_frac0.5_seed42] {'epoch': 1, 'train_loss': 0.02396071809861395, 'dev_pearson': 89.47326967542648, 'dev_spearman': 89.07416274515775}
+  [bi_mean_lr5e-05_ep2_bs16_frac0.5_seed42] {'epoch': 2, 'train_loss': 0.012154792594568182, 'dev_pearson': 89.57539200737224, 'dev_spearman': 89.22840348099315}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|##########| 103/103 [00:00<00:00, 1871.90it/s]
+  [bi_cls_lr5e-05_ep2_bs16_frac1_seed1234] {'epoch': 1, 'train_loss': 0.03541641400402619, 'dev_pearson': 86.16097889494324, 'dev_spearman': 86.79769844862302}
+  [bi_cls_lr5e-05_ep2_bs16_frac1_seed1234] {'epoch': 2, 'train_loss': 0.02316243167604423, 'dev_pearson': 86.06121115826384, 'dev_spearman': 86.74053703537068}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|##########| 103/103 [00:00<00:00, 2230.05it/s]
+  [bi_max_lr5e-05_ep2_bs16_frac1_seed1234] {'epoch': 1, 'train_loss': 0.0712947741525972, 'dev_pearson': 73.60407316505224, 'dev_spearman': 73.65332534580817}
+  [bi_max_lr5e-05_ep2_bs16_frac1_seed1234] {'epoch': 2, 'train_loss': 0.036283863599722584, 'dev_pearson': 77.07320383261312, 'dev_spearman': 76.87291012152609}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|##########| 103/103 [00:00<00:00, 2007.54it/s]
+  [bi_mean_lr5e-05_ep2_bs16_frac0.1_seed1234] {'epoch': 1, 'train_loss': 0.02679736467285289, 'dev_pearson': 88.93670093975472, 'dev_spearman': 88.49489205273841}
+  [bi_mean_lr5e-05_ep2_bs16_frac0.1_seed1234] {'epoch': 2, 'train_loss': 0.011554015386435721, 'dev_pearson': 89.14381487843274, 'dev_spearman': 88.76001448185237}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|##########| 103/103 [00:00<00:00, 2102.06it/s]
+  [bi_mean_lr5e-05_ep2_bs16_frac0.25_seed1234] {'epoch': 1, 'train_loss': 0.025754840216702886, 'dev_pearson': 89.28911271784467, 'dev_spearman': 88.97937203399316}
+  [bi_mean_lr5e-05_ep2_bs16_frac0.25_seed1234] {'epoch': 2, 'train_loss': 0.013052395922649238, 'dev_pearson': 89.26108931893198, 'dev_spearman': 88.91981134717247}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|##########| 103/103 [00:00<00:00, 1912.36it/s]
+  [bi_mean_lr5e-05_ep2_bs16_frac0.5_seed1234] {'epoch': 1, 'train_loss': 0.02361524706809885, 'dev_pearson': 89.1926413064717, 'dev_spearman': 88.9779457713856}
+  [bi_mean_lr5e-05_ep2_bs16_frac0.5_seed1234] {'epoch': 2, 'train_loss': 0.011928269236038128, 'dev_pearson': 89.38805123774138, 'dev_spearman': 89.09170097761404}
+Loading weights:   0%|          | 0/102 [00:00<?, ?it/s]Loading weights: 100%|##########| 102/102 [00:00<00:00, 1401.31it/s]
+[transformers] [1mDebertaV2Model LOAD REPORT[0m from: microsoft/deberta-v3-small
+Key                                     | Status     |  | 
+----------------------------------------+------------+--+-
+lm_predictions.lm_head.bias             | UNEXPECTED |  | 
+lm_predictions.lm_head.dense.bias       | UNEXPECTED |  | 
+mask_predictions.LayerNorm.bias         | UNEXPECTED |  | 
+mask_predictions.dense.bias             | UNEXPECTED |  | 
+mask_predictions.classifier.weight      | UNEXPECTED |  | 
+mask_predictions.classifier.bias        | UNEXPECTED |  | 
+lm_predictions.lm_head.LayerNorm.weight | UNEXPECTED |  | 
+lm_predictions.lm_head.LayerNorm.bias   | UNEXPECTED |  | 
+lm_predictions.lm_head.dense.weight     | UNEXPECTED |  | 
+mask_predictions.dense.weight           | UNEXPECTED |  | 
+mask_predictions.LayerNorm.weight       | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+  [cross_lr5e-05_ep2_bs16_frac0.1_seed13] {'epoch': 1, 'train_loss': 0.6598921285735236, 'dev_pearson': 82.90495536763473, 'dev_spearman': 85.36707833392195}
+  [cross_lr5e-05_ep2_bs16_frac0.1_seed13] {'epoch': 2, 'train_loss': 0.5577845830056403, 'dev_pearson': 84.80812316966112, 'dev_spearman': 85.16263708999546}
+Loading weights:   0%|          | 0/102 [00:00<?, ?it/s]Loading weights:  52%|#####1    | 53/102 [00:00<00:00, 528.58it/s]Loading weights: 100%|##########| 102/102 [00:00<00:00, 888.06it/s]
+[transformers] [1mDebertaV2Model LOAD REPORT[0m from: microsoft/deberta-v3-small
+Key                                     | Status     |  | 
+----------------------------------------+------------+--+-
+lm_predictions.lm_head.bias             | UNEXPECTED |  | 
+lm_predictions.lm_head.dense.bias       | UNEXPECTED |  | 
+mask_predictions.LayerNorm.bias         | UNEXPECTED |  | 
+mask_predictions.dense.bias             | UNEXPECTED |  | 
+mask_predictions.classifier.weight      | UNEXPECTED |  | 
+mask_predictions.classifier.bias        | UNEXPECTED |  | 
+lm_predictions.lm_head.LayerNorm.weight | UNEXPECTED |  | 
+lm_predictions.lm_head.LayerNorm.bias   | UNEXPECTED |  | 
+lm_predictions.lm_head.dense.weight     | UNEXPECTED |  | 
+mask_predictions.dense.weight           | UNEXPECTED |  | 
+mask_predictions.LayerNorm.weight       | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+  [cross_lr5e-05_ep2_bs16_frac0.25_seed13] {'epoch': 1, 'train_loss': 0.6104602505763371, 'dev_pearson': 87.05468123003156, 'dev_spearman': 87.31986320766293}
+  [cross_lr5e-05_ep2_bs16_frac0.25_seed13] {'epoch': 2, 'train_loss': 0.531105923321512, 'dev_pearson': 88.53015697001784, 'dev_spearman': 88.51031572883238}
+Loading weights:   0%|          | 0/102 [00:00<?, ?it/s]Loading weights: 100%|##########| 102/102 [00:00<00:00, 1468.56it/s]
+[transformers] [1mDebertaV2Model LOAD REPORT[0m from: microsoft/deberta-v3-small
+Key                                     | Status     |  | 
+----------------------------------------+------------+--+-
+lm_predictions.lm_head.bias             | UNEXPECTED |  | 
+lm_predictions.lm_head.dense.bias       | UNEXPECTED |  | 
+mask_predictions.LayerNorm.bias         | UNEXPECTED |  | 
+mask_predictions.dense.bias             | UNEXPECTED |  | 
+mask_predictions.classifier.weight      | UNEXPECTED |  | 
+mask_predictions.classifier.bias        | UNEXPECTED |  | 
+lm_predictions.lm_head.LayerNorm.weight | UNEXPECTED |  | 
+lm_predictions.lm_head.LayerNorm.bias   | UNEXPECTED |  | 
+lm_predictions.lm_head.dense.weight     | UNEXPECTED |  | 
+mask_predictions.dense.weight           | UNEXPECTED |  | 
+mask_predictions.LayerNorm.weight       | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+  [cross_lr5e-05_ep2_bs16_frac0.5_seed13] {'epoch': 1, 'train_loss': 0.5863255858421326, 'dev_pearson': 88.54040004251942, 'dev_spearman': 88.41235285001339}
+  [cross_lr5e-05_ep2_bs16_frac0.5_seed13] {'epoch': 2, 'train_loss': 0.5259765532281664, 'dev_pearson': 89.52554847346876, 'dev_spearman': 89.48124273167294}
+Loading weights:   0%|          | 0/102 [00:00<?, ?it/s]Loading weights:  58%|#####7    | 59/102 [00:00<00:00, 516.18it/s]Loading weights: 100%|##########| 102/102 [00:00<00:00, 782.14it/s]
+[transformers] [1mDebertaV2Model LOAD REPORT[0m from: microsoft/deberta-v3-small
+Key                                     | Status     |  | 
+----------------------------------------+------------+--+-
+lm_predictions.lm_head.bias             | UNEXPECTED |  | 
+lm_predictions.lm_head.dense.bias       | UNEXPECTED |  | 
+mask_predictions.LayerNorm.bias         | UNEXPECTED |  | 
+mask_predictions.dense.bias             | UNEXPECTED |  | 
+mask_predictions.classifier.weight      | UNEXPECTED |  | 
+mask_predictions.classifier.bias        | UNEXPECTED |  | 
+lm_predictions.lm_head.LayerNorm.weight | UNEXPECTED |  | 
+lm_predictions.lm_head.LayerNorm.bias   | UNEXPECTED |  | 
+lm_predictions.lm_head.dense.weight     | UNEXPECTED |  | 
+mask_predictions.dense.weight           | UNEXPECTED |  | 
+mask_predictions.LayerNorm.weight       | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+  [cross_lr5e-05_ep2_bs16_frac0.1_seed42] {'epoch': 1, 'train_loss': 0.6658386174175475, 'dev_pearson': 82.53451734894708, 'dev_spearman': 82.42283609378003}
+  [cross_lr5e-05_ep2_bs16_frac0.1_seed42] {'epoch': 2, 'train_loss': 0.5586968726581998, 'dev_pearson': 84.83337928671098, 'dev_spearman': 85.20849217950631}
+Loading weights:   0%|          | 0/102 [00:00<?, ?it/s]Loading weights:   3%|2         | 3/102 [00:00<00:04, 22.48it/s]Loading weights: 100%|##########| 102/102 [00:00<00:00, 499.96it/s]
+[transformers] [1mDebertaV2Model LOAD REPORT[0m from: microsoft/deberta-v3-small
+Key                                     | Status     |  | 
+----------------------------------------+------------+--+-
+lm_predictions.lm_head.bias             | UNEXPECTED |  | 
+lm_predictions.lm_head.dense.bias       | UNEXPECTED |  | 
+mask_predictions.LayerNorm.bias         | UNEXPECTED |  | 
+mask_predictions.dense.bias             | UNEXPECTED |  | 
+mask_predictions.classifier.weight      | UNEXPECTED |  | 
+mask_predictions.classifier.bias        | UNEXPECTED |  | 
+lm_predictions.lm_head.LayerNorm.weight | UNEXPECTED |  | 
+lm_predictions.lm_head.LayerNorm.bias   | UNEXPECTED |  | 
+lm_predictions.lm_head.dense.weight     | UNEXPECTED |  | 
+mask_predictions.dense.weight           | UNEXPECTED |  | 
+mask_predictions.LayerNorm.weight       | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+  [cross_lr5e-05_ep2_bs16_frac0.25_seed42] {'epoch': 1, 'train_loss': 0.6078214744726816, 'dev_pearson': 87.41142849513773, 'dev_spearman': 87.61383415090053}
+  [cross_lr5e-05_ep2_bs16_frac0.25_seed42] {'epoch': 2, 'train_loss': 0.53964245153798, 'dev_pearson': 88.77622159785919, 'dev_spearman': 88.8847526413739}
+Loading weights:   0%|          | 0/102 [00:00<?, ?it/s]Loading weights: 100%|##########| 102/102 [00:00<00:00, 1023.28it/s]
+[transformers] [1mDebertaV2Model LOAD REPORT[0m from: microsoft/deberta-v3-small
+Key                                     | Status     |  | 
+----------------------------------------+------------+--+-
+lm_predictions.lm_head.bias             | UNEXPECTED |  | 
+lm_predictions.lm_head.dense.bias       | UNEXPECTED |  | 
+mask_predictions.LayerNorm.bias         | UNEXPECTED |  | 
+mask_predictions.dense.bias             | UNEXPECTED |  | 
+mask_predictions.classifier.weight      | UNEXPECTED |  | 
+mask_predictions.classifier.bias        | UNEXPECTED |  | 
+lm_predictions.lm_head.LayerNorm.weight | UNEXPECTED |  | 
+lm_predictions.lm_head.LayerNorm.bias   | UNEXPECTED |  | 
+lm_predictions.lm_head.dense.weight     | UNEXPECTED |  | 
+mask_predictions.dense.weight           | UNEXPECTED |  | 
+mask_predictions.LayerNorm.weight       | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+  [cross_lr5e-05_ep2_bs16_frac0.5_seed42] {'epoch': 1, 'train_loss': 0.5867466650075382, 'dev_pearson': 88.47069264808654, 'dev_spearman': 88.57868453790348}
+  [cross_lr5e-05_ep2_bs16_frac0.5_seed42] {'epoch': 2, 'train_loss': 0.5280302600728141, 'dev_pearson': 89.87543813118425, 'dev_spearman': 89.81124776309673}
+Loading weights:   0%|          | 0/102 [00:00<?, ?it/s]Loading weights:  93%|#########3| 95/102 [00:00<00:00, 929.68it/s]Loading weights: 100%|##########| 102/102 [00:00<00:00, 991.87it/s]
+[transformers] [1mDebertaV2Model LOAD REPORT[0m from: microsoft/deberta-v3-small
+Key                                     | Status     |  | 
+----------------------------------------+------------+--+-
+lm_predictions.lm_head.bias             | UNEXPECTED |  | 
+lm_predictions.lm_head.dense.bias       | UNEXPECTED |  | 
+mask_predictions.LayerNorm.bias         | UNEXPECTED |  | 
+mask_predictions.dense.bias             | UNEXPECTED |  | 
+mask_predictions.classifier.weight      | UNEXPECTED |  | 
+mask_predictions.classifier.bias        | UNEXPECTED |  | 
+lm_predictions.lm_head.LayerNorm.weight | UNEXPECTED |  | 
+lm_predictions.lm_head.LayerNorm.bias   | UNEXPECTED |  | 
+lm_predictions.lm_head.dense.weight     | UNEXPECTED |  | 
+mask_predictions.dense.weight           | UNEXPECTED |  | 
+mask_predictions.LayerNorm.weight       | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+  [cross_lr5e-05_ep2_bs16_frac0.1_seed1234] {'epoch': 1, 'train_loss': 0.6413164916965697, 'dev_pearson': 82.07643498947218, 'dev_spearman': 83.27071639270643}
+  [cross_lr5e-05_ep2_bs16_frac0.1_seed1234] {'epoch': 2, 'train_loss': 0.5496265143156052, 'dev_pearson': 86.19432436662481, 'dev_spearman': 86.54201426093425}
+Loading weights:   0%|          | 0/102 [00:00<?, ?it/s]Loading weights:   9%|8         | 9/102 [00:00<00:01, 81.64it/s]Loading weights: 100%|##########| 102/102 [00:00<00:00, 658.57it/s]
+[transformers] [1mDebertaV2Model LOAD REPORT[0m from: microsoft/deberta-v3-small
+Key                                     | Status     |  | 
+----------------------------------------+------------+--+-
+lm_predictions.lm_head.bias             | UNEXPECTED |  | 
+lm_predictions.lm_head.dense.bias       | UNEXPECTED |  | 
+mask_predictions.LayerNorm.bias         | UNEXPECTED |  | 
+mask_predictions.dense.bias             | UNEXPECTED |  | 
+mask_predictions.classifier.weight      | UNEXPECTED |  | 
+mask_predictions.classifier.bias        | UNEXPECTED |  | 
+lm_predictions.lm_head.LayerNorm.weight | UNEXPECTED |  | 
+lm_predictions.lm_head.LayerNorm.bias   | UNEXPECTED |  | 
+lm_predictions.lm_head.dense.weight     | UNEXPECTED |  | 
+mask_predictions.dense.weight           | UNEXPECTED |  | 
+mask_predictions.LayerNorm.weight       | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+  [cross_lr5e-05_ep2_bs16_frac0.25_seed1234] {'epoch': 1, 'train_loss': 0.6051589121421178, 'dev_pearson': 85.57380223438152, 'dev_spearman': 86.34567580467579}
+  [cross_lr5e-05_ep2_bs16_frac0.25_seed1234] {'epoch': 2, 'train_loss': 0.534407572944959, 'dev_pearson': 88.86350367597556, 'dev_spearman': 88.86448127510727}
+Loading weights:   0%|          | 0/102 [00:00<?, ?it/s]Loading weights:   3%|2         | 3/102 [00:00<00:03, 27.22it/s]Loading weights: 100%|##########| 102/102 [00:00<00:00, 538.61it/s]
+[transformers] [1mDebertaV2Model LOAD REPORT[0m from: microsoft/deberta-v3-small
+Key                                     | Status     |  | 
+----------------------------------------+------------+--+-
+lm_predictions.lm_head.bias             | UNEXPECTED |  | 
+lm_predictions.lm_head.dense.bias       | UNEXPECTED |  | 
+mask_predictions.LayerNorm.bias         | UNEXPECTED |  | 
+mask_predictions.dense.bias             | UNEXPECTED |  | 
+mask_predictions.classifier.weight      | UNEXPECTED |  | 
+mask_predictions.classifier.bias        | UNEXPECTED |  | 
+lm_predictions.lm_head.LayerNorm.weight | UNEXPECTED |  | 
+lm_predictions.lm_head.LayerNorm.bias   | UNEXPECTED |  | 
+lm_predictions.lm_head.dense.weight     | UNEXPECTED |  | 
+mask_predictions.dense.weight           | UNEXPECTED |  | 
+mask_predictions.LayerNorm.weight       | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+  [cross_lr5e-05_ep2_bs16_frac0.5_seed1234] {'epoch': 1, 'train_loss': 0.5806272159020106, 'dev_pearson': 88.97454167314885, 'dev_spearman': 89.22930252266703}
+  [cross_lr5e-05_ep2_bs16_frac0.5_seed1234] {'epoch': 2, 'train_loss': 0.5252611521217558, 'dev_pearson': 90.28044882605302, 'dev_spearman': 90.15572841843078}

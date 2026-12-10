@@ -1,0 +1,125 @@
+device: cuda
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|##########| 103/103 [00:00<00:00, 2747.83it/s]
+  [bi_mean_lr1e-05_ep2_bs16_frac1_seed42] {'epoch': 1, 'train_loss': 0.0242970089505737, 'dev_pearson': 89.48146898212129, 'dev_spearman': 89.10972409223939}
+  [bi_mean_lr1e-05_ep2_bs16_frac1_seed42] {'epoch': 2, 'train_loss': 0.019258512052086493, 'dev_pearson': 89.64646645378686, 'dev_spearman': 89.2970078563262}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|##########| 103/103 [00:00<00:00, 2366.29it/s]
+  [bi_mean_lr1e-05_ep2_bs32_frac1_seed42] {'epoch': 1, 'train_loss': 0.024792069895192982, 'dev_pearson': 89.18862862295259, 'dev_spearman': 88.75081910132795}
+  [bi_mean_lr1e-05_ep2_bs32_frac1_seed42] {'epoch': 2, 'train_loss': 0.020116174029600288, 'dev_pearson': 89.38910378890236, 'dev_spearman': 88.9869718984863}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights:  56%|#####6    | 58/103 [00:00<00:00, 579.85it/s]Loading weights: 100%|##########| 103/103 [00:00<00:00, 1007.40it/s]
+  [bi_mean_lr1e-05_ep4_bs16_frac1_seed42] {'epoch': 1, 'train_loss': 0.02484950160012684, 'dev_pearson': 89.46723427636744, 'dev_spearman': 89.09234888362478}
+  [bi_mean_lr1e-05_ep4_bs16_frac1_seed42] {'epoch': 2, 'train_loss': 0.01907805836914728, 'dev_pearson': 89.78420456930542, 'dev_spearman': 89.48867888874739}
+  [bi_mean_lr1e-05_ep4_bs16_frac1_seed42] {'epoch': 3, 'train_loss': 0.016213179078962033, 'dev_pearson': 89.7993854462556, 'dev_spearman': 89.49352218863426}
+  [bi_mean_lr1e-05_ep4_bs16_frac1_seed42] {'epoch': 4, 'train_loss': 0.014740454597631469, 'dev_pearson': 89.7838566493227, 'dev_spearman': 89.46543885044399}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|##########| 103/103 [00:00<00:00, 1979.50it/s]
+  [bi_mean_lr1e-05_ep4_bs32_frac1_seed42] {'epoch': 1, 'train_loss': 0.02532102429928879, 'dev_pearson': 89.19110691304296, 'dev_spearman': 88.75268831745127}
+  [bi_mean_lr1e-05_ep4_bs32_frac1_seed42] {'epoch': 2, 'train_loss': 0.019867438947161038, 'dev_pearson': 89.5892147591688, 'dev_spearman': 89.24883223728796}
+  [bi_mean_lr1e-05_ep4_bs32_frac1_seed42] {'epoch': 3, 'train_loss': 0.017813519494504566, 'dev_pearson': 89.66328870284708, 'dev_spearman': 89.32249554621643}
+  [bi_mean_lr1e-05_ep4_bs32_frac1_seed42] {'epoch': 4, 'train_loss': 0.016589490541567404, 'dev_pearson': 89.68051053146927, 'dev_spearman': 89.34767866713716}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|##########| 103/103 [00:00<00:00, 2580.32it/s]
+Traceback (most recent call last):
+  File "C:\Users\eliot\.venvs\sts\Lib\site-packages\huggingface_hub\utils\_http.py", line 880, in hf_raise_for_status
+    response.raise_for_status()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\eliot\.venvs\sts\Lib\site-packages\httpx2\_models.py", line 842, in raise_for_status
+    raise HTTPStatusError(message, request=request, response=self)
+httpx2.HTTPStatusError: Client error '429 Too Many Requests' for url 'https://huggingface.co/api/kernels/kernels-community/activation/refs'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\eliot\AppData\Roaming\Claude\scratch-workspaces\5de5d1d2-1616-42e1-9f8b-f5503473059d\e4952915-50b5-4862-84ed-9b8959a58c94\scratch-2026-12-10-900ccf\src\training.py", line 323, in <module>
+    def stage_ablations(device: str) -> None:
+        ^^^^^^
+  File "C:\Users\eliot\AppData\Roaming\Claude\scratch-workspaces\5de5d1d2-1616-42e1-9f8b-f5503473059d\e4952915-50b5-4862-84ed-9b8959a58c94\scratch-2026-12-10-900ccf\src\training.py", line 318, in main
+        weight_decay=cfg[key]["weight_decay"],
+    )
+  File "C:\Users\eliot\AppData\Roaming\Claude\scratch-workspaces\5de5d1d2-1616-42e1-9f8b-f5503473059d\e4952915-50b5-4862-84ed-9b8959a58c94\scratch-2026-12-10-900ccf\src\training.py", line 271, in stage_hp
+    for split, df in splits.items():
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\eliot\AppData\Roaming\Claude\scratch-workspaces\5de5d1d2-1616-42e1-9f8b-f5503473059d\e4952915-50b5-4862-84ed-9b8959a58c94\scratch-2026-12-10-900ccf\src\training.py", line 192, in run_config
+    loss_fn = bi_encoder_loss if cfg.kind == "bi" else cross_encoder_loss
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\eliot\AppData\Roaming\Claude\scratch-workspaces\5de5d1d2-1616-42e1-9f8b-f5503473059d\e4952915-50b5-4862-84ed-9b8959a58c94\scratch-2026-12-10-900ccf\src\training.py", line 136, in train_model
+    use_amp = device == "cuda"
+        ^^^^^^^^^^^^^
+  File "C:\Users\eliot\.venvs\sts\Lib\site-packages\torch\nn\modules\module.py", line 2913, in train
+    module.train(mode)
+    ~~~~~~~~~~~~^^^^^^
+  File "C:\Users\eliot\.venvs\sts\Lib\site-packages\transformers\modeling_utils.py", line 5100, in train
+    self.kernels_mode = Mode.INFERENCE if not mode else Mode.TRAINING
+    ^^^^^^^^^^^^^^^^^
+  File "C:\Users\eliot\.venvs\sts\Lib\site-packages\torch\nn\modules\module.py", line 2079, in __setattr__
+    super().__setattr__(name, value)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\eliot\.venvs\sts\Lib\site-packages\transformers\modeling_utils.py", line 4855, in kernels_mode
+    self.set_use_kernels(value is not None, mode=value)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\eliot\.venvs\sts\Lib\site-packages\transformers\modeling_utils.py", line 3922, in set_use_kernels
+    kernelize(self, device_map=device_map)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\eliot\.venvs\sts\Lib\site-packages\transformers\utils\generic.py", line 341, in wrapper
+    return fn(*args, **kwargs)
+  File "C:\Users\eliot\.venvs\sts\Lib\site-packages\transformers\integrations\hub_kernels.py", line 546, in kernelize
+    _kernels_kernelize(model, device=used_device, mode=used_mode, use_fallback=KernelizeFallback.ALL)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\eliot\.venvs\sts\Lib\site-packages\kernels\_internals\layer\kernelize.py", line 291, in kernelize
+    kernelize_layer(
+    ~~~~~~~~~~~~~~~^
+        module,
+        ^^^^^^^
+    ...<3 lines>...
+        device_index=device_index,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\eliot\.venvs\sts\Lib\site-packages\kernels\_internals\layer\layer.py", line 690, in kernelize_layer
+    layer = _get_layer_memoize(repo, module_class)
+  File "C:\Users\eliot\.venvs\sts\Lib\site-packages\kernels\_internals\layer\layer.py", line 822, in _get_layer_memoize
+    layer = repo.load()
+  File "C:\Users\eliot\.venvs\sts\Lib\site-packages\kernels\_internals\layer\layer.py", line 148, in load
+    kernel = get_kernel(
+        self._repo_id,
+    ...<4 lines>...
+        check_arch=self._check_arch,
+    )
+  File "C:\Users\eliot\.venvs\sts\Lib\site-packages\kernels\_internals\load.py", line 194, in get_kernel
+    return get_kernel_with_resolver(
+        api=api,
+    ...<4 lines>...
+        metadata_validator=AllMetadataValidator(validators=validators),
+    )
+  File "C:\Users\eliot\.venvs\sts\Lib\site-packages\kernels\_internals\load.py", line 114, in get_kernel_with_resolver
+    tree = resolve_kernel_tree(
+        api=api,
+    ...<2 lines>...
+        resolver=resolver,
+    )
+  File "C:\Users\eliot\.venvs\sts\Lib\site-packages\kernels\_internals\deps.py", line 115, in resolve_kernel_tree
+    location = resolver.resolve(api=api, backend=backend, kernel=kernel) if resolver else None
+               ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\eliot\.venvs\sts\Lib\site-packages\kernels\_internals\resolver.py", line 293, in resolve
+    location = resolver.resolve(api=api, backend=backend, kernel=kernel)
+  File "C:\Users\eliot\.venvs\sts\Lib\site-packages\kernels\_internals\resolver.py", line 317, in resolve
+    revision = resolve_kernel_version(kernel.repo_id, kernel.version, local_files_only=False)
+  File "C:\Users\eliot\.venvs\sts\Lib\site-packages\kernels\_internals\_versions.py", line 214, in resolve_kernel_version
+    version_ref = resolve_version_spec_as_ref(repo_id, version.version, local_files_only=local_files_only)
+  File "C:\Users\eliot\.venvs\sts\Lib\site-packages\kernels\_internals\_versions.py", line 74, in resolve_version_spec_as_ref
+    versions = _get_available_versions(repo_id, local_files_only=local_files_only)
+  File "C:\Users\eliot\.venvs\sts\Lib\site-packages\kernels\_internals\_versions.py", line 29, in _get_available_versions
+    refs = _get_hf_api().list_repo_refs(repo_id=repo_id, repo_type="kernel")
+  File "C:\Users\eliot\.venvs\sts\Lib\site-packages\huggingface_hub\utils\_validators.py", line 89, in _inner_fn
+    return fn(*args, **kwargs)
+  File "C:\Users\eliot\.venvs\sts\Lib\site-packages\huggingface_hub\hf_api.py", line 4355, in list_repo_refs
+    hf_raise_for_status(response)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\eliot\.venvs\sts\Lib\site-packages\huggingface_hub\utils\_http.py", line 1007, in hf_raise_for_status
+    raise _format(HfHubHTTPError, message, response) from e
+huggingface_hub.errors.HfHubHTTPError: (Request ID: Root=1-6b1ad0b2-1538cde825ac0a5d18e04f04;21901245-a9ab-4b38-97c4-f41a11d8f6ba)
+
+429 Too Many Requests: you have reached your 'api' rate limit.
+Retry after 37 seconds (0/500 requests remaining in current 300s window).
+Url: https://huggingface.co/api/kernels/kernels-community/activation/refs.
+We had to rate limit your IP (92.174.156.229). To continue using our service, create a HF account or login to your existing account, and make sure you pass a HF_TOKEN if you're using the API.

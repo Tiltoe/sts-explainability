@@ -1,0 +1,17 @@
+{
+  "label_fractions": {
+    "greedy": {
+      "aligned": 0.3668578766746226,
+      "partial": 0.13598700172074785,
+      "unaligned": 0.49715512160462955
+    },
+    "hungarian": {
+      "aligned": 0.36585757306611344,
+      "partial": 0.13818975233721348,
+      "unaligned": 0.4959526745966731
+    }
+  },
+  "n": 500,
+  "greedy_vs_hungarian_assign_diff_mean": 0.0022749697174224075,
+  "share_pairs_where_alignments_differ": 0.5
+}

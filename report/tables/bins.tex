@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrrrrr}
+\toprule
+Gold range & $n$ & Cross MAE & Cross bias & Bi-FT MAE & Bi-FT bias \\
+\midrule
+$[0,1)$ & 243 & 0.45 & +0.29 & 0.68 & +0.59 \\
+$[1,2)$ & 198 & 0.64 & +0.40 & 0.90 & +0.77 \\
+$[2,3)$ & 265 & 0.61 & +0.16 & 0.68 & +0.41 \\
+$[3,4)$ & 335 & 0.45 & -0.04 & 0.49 & +0.17 \\
+$[4,5]$ & 338 & 0.49 & -0.36 & 0.48 & -0.31 \\
+\bottomrule
+\end{tabular}
+\caption{Test error by gold-score range (MAE and mean signed error = bias; positive = over-estimation), averaged over seeds.}
+\label{tab:bins}
+\end{table}

@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Phenomenon & $n$ & Over & Under & STS-B & PAWS & Mean $|$err$|$ \\
+\midrule
+Negation & 19 & 13 & 6 & 19 & 0 & 1.35 \\
+Numbers / quantities & 27 & 11 & 16 & 27 & 0 & 1.39 \\
+Named entities & 59 & 43 & 16 & 42 & 17 & 2.30 \\
+Antonyms & 7 & 1 & 6 & 7 & 0 & 1.26 \\
+Role inversion & 40 & 40 & 0 & 0 & 40 & 4.75 \\
+Short sentence & 34 & 17 & 17 & 34 & 0 & 1.43 \\
+Distant paraphrase & 32 & 0 & 32 & 32 & 0 & 1.53 \\
+Annotation noise (suspected) & 63 & 53 & 10 & 63 & 0 & 1.59 \\
+Other & 42 & 23 & 19 & 42 & 0 & 1.36 \\
+\bottomrule
+\end{tabular}
+\caption{Pre-annotated errors of the cross-encoder (seed 42): 181 STS-B test pairs with $|\hat y - y|>1$ and 40 misclassified PAWS pairs. Categories are multi-label (a pair can count in several rows).}
+\label{tab:errors}
+\end{table}

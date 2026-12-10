@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrrrrr}
+\toprule
+A vs B & $\Delta\rho$ & 95\% CI & $p$ boot. & $p$ Williams ($\rho$) & $p$ Williams ($r$) \\
+\midrule
+TF-IDF vs Jaccard & -2.3 & [-5.5, +1.0] & 0.167 & 0.126 & 0.221 \\
+Ridge vs TF-IDF & +10.1 & [+7.3, +12.7] & $<$0.001 & $<$0.001 & $<$0.001 \\
+MiniLM-ZS vs Ridge & +15.9 & [+12.3, +19.3] & $<$0.001 & $<$0.001 & $<$0.001 \\
+Bi-FT vs MiniLM-ZS & +3.8 & [+2.6, +5.0] & $<$0.001 & $<$0.001 & $<$0.001 \\
+Cross vs Bi-FT & +3.0 & [+1.8, +4.3] & $<$0.001 & $<$0.001 & $<$0.001 \\
+Cross vs MiniLM-ZS & +6.8 & [+5.0, +8.6] & $<$0.001 & $<$0.001 & $<$0.001 \\
+Bi-FT vs Ridge & +19.6 & [+16.4, +22.9] & $<$0.001 & $<$0.001 & $<$0.001 \\
+\bottomrule
+\end{tabular}
+\caption{Significance on STS-B test. $\Delta\rho$: Spearman difference ($\times100$) A$-$B, with the paired-bootstrap 95\% CI (2,000 resamples), averaged over the seed-matched comparisons; $p$-values are the \emph{largest} over the 3 seeds (conservative).}
+\label{tab:signif}
+\end{table}

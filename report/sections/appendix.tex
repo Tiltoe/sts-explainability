@@ -1,0 +1,34 @@
+\section{Additional tables}\label{app:tables}
+\input{tables/hp}
+\input{tables/abl_data}
+\input{tables/bins}
+\input{tables/levels}
+\input{tables/ridge}
+
+\begin{figure}[h]\centering
+\includegraphics[width=.8\linewidth]{figures/faithfulness.pdf}
+\caption{Comprehensiveness and sufficiency per explanation method (300 dev pairs, 95\% bootstrap CI).}
+\end{figure}
+
+\section{Reproducibility}\label{app:repro}
+{\small \begin{tabular}{@{}ll@{}}
+\toprule
+Step & Command \\
+\midrule
+Data & \texttt{python data/scripts/download.py \&\& python -m src.preprocessing} \\
+Training (GPU) & \texttt{python -m src.training all} \\
+Explanations (GPU/CPU) & \texttt{python -m src.explain} \\
+All tables, numbers in text (CPU) & \texttt{python -m src.analysis} \\
+Error sheet & \texttt{python -m src.errors} \\
+Figures & \texttt{python report/make\_figures.py} \\
+Tests & \texttt{python -m pytest tests} \\
+\bottomrule
+\end{tabular}}
+
+\medskip\noindent Every number in the text is a macro defined in \texttt{report/tables/numbers.tex}, which is
+generated from \texttt{results/}. Seeds: 13, 42, 1234 (fine-tuning), 42 (sampling).
+
+\section{AI assistance}
+This project, including code, experiments and the first draft of this report, was produced with Claude Code
+(Anthropic), an AI coding agent working from the assignment brief. Its decision log is in \texttt{NOTES.md}.
+The author is responsible for reviewing the outputs; the error pre-annotations are explicitly left for human validation.

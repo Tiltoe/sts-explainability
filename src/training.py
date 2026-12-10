@@ -176,6 +176,14 @@ def save_predictions(df: pd.DataFrame, pred: np.ndarray, run: str, split: str) -
     return path
 
 
+def logged_runs() -> set[str]:
+    """Names of the runs already recorded in ``results/runs.jsonl``."""
+    path = RESULTS / "runs.jsonl"
+    if not path.exists():
+        return set()
+    return {json.loads(line)["run"] for line in open(path, encoding="utf-8") if line.strip()}
+
+
 def log_run(record: dict) -> None:
     """Append a JSON line to ``results/runs.jsonl``."""
     RESULTS.mkdir(parents=True, exist_ok=True)
@@ -184,7 +192,15 @@ def log_run(record: dict) -> None:
 
 
 def run_config(cfg: TrainConfig, stage: str, splits: tuple[str, ...], device: str, save_ckpt: bool = False) -> dict:
-    """Train one configuration, predict the requested splits and log the run."""
+    """Train one configuration, predict the requested splits and log the run.
+
+    Runs already present in ``results/runs.jsonl`` (same stage and name, with their
+    checkpoint when one is required) are skipped, so a crashed stage can be resumed.
+    """
+    run = f"{stage}__{cfg.name}"
+    if run in logged_runs() and (not save_ckpt or (CKPT / run).exists()):
+        print(f"  skip {run} (already done)")
+        return {}
     set_seed(cfg.seed)
     train = subsample_train(load_processed("stsb_train"), cfg.train_fraction, cfg.seed)
     dev = load_processed("stsb_dev")
@@ -193,7 +209,6 @@ def run_config(cfg: TrainConfig, stage: str, splits: tuple[str, ...], device: st
     t0 = time.time()
     hist = train_model(model, loss_fn, train, cfg, device, dev_df=dev)
     train_time = time.time() - t0
-    run = f"{stage}__{cfg.name}"
     record = {
         "stage": stage,
         "run": run,

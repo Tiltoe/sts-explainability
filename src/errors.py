@@ -190,10 +190,42 @@ def statistics(df: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+EXAMPLE_IDS = [
+    "stsb-test-745", "stsb-test-721", "stsb-test-553", "stsb-test-176",
+    "stsb-test-378", "stsb-test-1264", "stsb-test-305", "paws-5162",
+]
+
+
+def _tex_escape(s: str) -> str:
+    """Escape LaTeX special characters in example sentences."""
+    for a, b in (("\\", r"\textbackslash{}"), ("&", r"\&"), ("%", r"\%"), ("$", r"\$"), ("#", r"\#"),
+                 ("_", r"\_"), ("{", r"\{"), ("}", r"\}"), ("~", r"\~{}"), ("^", r"\^{}")):
+        s = s.replace(a, b)
+    return s
+
+
+def examples_table(df: pd.DataFrame) -> None:
+    """LaTeX table of the commented examples (values read from the annotation sheet)."""
+    rows = []
+    for k, eid in enumerate(EXAMPLE_IDS, 1):
+        r = df[df.id == eid].iloc[0]
+        cats = ", ".join(LABELS[c] for c in r.auto_categories.split("|"))
+        rows.append(f"E{k} & {_tex_escape(r.s1)} & {_tex_escape(r.s2)} & {r.gold:.2f} & {r.pred:.2f} & {cats} \\\\")
+    body = (
+        "\\begin{table*}[t]\\centering\\small\n\\begin{tabular}{@{}lp{4.6cm}p{4.6cm}rrp{2.6cm}@{}}\n\\toprule\n"
+        "& Sentence 1 & Sentence 2 & Gold & Pred. & Auto categories \\\\\n\\midrule\n"
+        + "\n".join(rows)
+        + "\n\\bottomrule\n\\end{tabular}\n\\caption{Commented errors of the cross-encoder (seed 42). "
+        "Gold and predictions from \\texttt{results/error\\_annotations.csv}.}\n\\label{tab:examples}\n\\end{table*}\n"
+    )
+    (ROOT / "report" / "tables" / "error_examples.tex").write_text(body, encoding="utf-8")
+
+
 def main() -> None:
     """Write annotation sheet and statistics."""
     df = collect_errors()
     df.to_csv(RES / "error_annotations.csv", index=False, encoding="utf-8")
+    examples_table(df)
     st = statistics(df)
     (RES / "tables").mkdir(exist_ok=True)
     st.to_csv(RES / "tables" / "error_stats.csv", index=False)
@@ -207,6 +239,15 @@ def main() -> None:
         "by_genre": df[df.source == "stsb-test"].genre.value_counts().to_dict(),
         "multi_label_share": float(df.auto_categories.str.contains(r"\|").mean()),
     }
+    test = pd.read_csv(ROOT / "data" / "processed" / "stsb_test.csv", keep_default_na=False)
+    sts = df[df.source == "stsb-test"]
+    for g, n in test.genre.value_counts().items():
+        summary[f"rate_{g}"] = float((sts.genre == g).sum() / n)
+    summary["stsb_over"] = int((sts.direction == "over-estimation").sum())
+    summary["stsb_under"] = int((sts.direction == "under-estimation").sum())
+    noise = sts.auto_categories.str.contains("annotation_noise")
+    summary["noise_only"] = int((sts.auto_categories == "annotation_noise").sum())
+    summary["noise_any"] = int(noise.sum())
     save_json(summary, RES / "tables" / "error_summary.json")
     to_tex(
         pd.DataFrame(
