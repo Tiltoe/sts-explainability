@@ -1,0 +1,11 @@
+device: cuda
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|##########| 103/103 [00:00<00:00, 2747.83it/s]
+  [bi_mean_lr1e-05_ep2_bs16_frac1_seed42] {'epoch': 1, 'train_loss': 0.0242970089505737, 'dev_pearson': 89.48146898212129, 'dev_spearman': 89.10972409223939}
+  [bi_mean_lr1e-05_ep2_bs16_frac1_seed42] {'epoch': 2, 'train_loss': 0.019258512052086493, 'dev_pearson': 89.64646645378686, 'dev_spearman': 89.2970078563262}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|##########| 103/103 [00:00<00:00, 2366.29it/s]
+  [bi_mean_lr1e-05_ep2_bs32_frac1_seed42] {'epoch': 1, 'train_loss': 0.024792069895192982, 'dev_pearson': 89.18862862295259, 'dev_spearman': 88.75081910132795}
+  [bi_mean_lr1e-05_ep2_bs32_frac1_seed42] {'epoch': 2, 'train_loss': 0.020116174029600288, 'dev_pearson': 89.38910378890236, 'dev_spearman': 88.9869718984863}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights:  56%|#####6    | 58/103 [00:00<00:00, 579.85it/s]Loading weights: 100%|##########| 103/103 [00:00<00:00, 1007.40it/s]
+  [bi_mean_lr1e-05_ep4_bs16_frac1_seed42] {'epoch': 1, 'train_loss': 0.02484950160012684, 'dev_pearson': 89.46723427636744, 'dev_spearman': 89.09234888362478}
+  [bi_mean_lr1e-05_ep4_bs16_frac1_seed42] {'epoch': 2, 'train_loss': 0.01907805836914728, 'dev_pearson': 89.78420456930542, 'dev_spearman': 89.48867888874739}
+  [bi_mean_lr1e-05_ep4_bs16_frac1_seed42] {'epoch': 3, 'train_loss': 0.016213179078962033, 'dev_pearson': 89.7993854462556, 'dev_spearman': 89.49352218863426}

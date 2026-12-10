@@ -1,0 +1,15 @@
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "D", "ANN", "UP", "B"]
+ignore = ["D100", "D104", "D105", "D107", "D203", "D213", "D413", "ANN401", "N812", "B905"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D", "ANN"]
+"report/make_figures.py" = ["E402"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

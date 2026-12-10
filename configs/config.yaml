@@ -1,0 +1,56 @@
+# Central configuration for the STS-with-explainability project.
+seed: 42
+seeds: [13, 42, 1234]
+
+paths:
+  raw: data/raw
+  processed: data/processed
+  results: results
+  checkpoints: checkpoints
+
+data:
+  max_len: 128
+  paws_eval_size: 2000      # PAWS-Wiki labeled_final test subsample (stress test)
+  esnli_eval_size: 500      # e-SNLI test pairs used for plausibility
+  sick_eval_size: null      # null = full SICK-R test (9,927 pairs)
+
+baselines:
+  ridge_alpha_grid: [0.01, 0.1, 1.0, 10.0, 100.0]
+
+bi_encoder:
+  model_name: sentence-transformers/all-MiniLM-L6-v2
+  pooling: mean
+  lr: 2.0e-5
+  epochs: 4
+  batch_size: 16
+  warmup_ratio: 0.1
+  weight_decay: 0.01
+
+cross_encoder:
+  model_name: microsoft/deberta-v3-small
+  lr: 3.0e-5
+  epochs: 3
+  batch_size: 16
+  warmup_ratio: 0.1
+  weight_decay: 0.01
+
+hp_search:
+  bi_encoder:
+    lr: [1.0e-5, 2.0e-5, 5.0e-5]
+    epochs: [2, 4]
+    batch_size: [16, 32]
+  cross_encoder:
+    lr: [1.0e-5, 3.0e-5, 5.0e-5]
+    epochs: [2, 3]
+    batch_size: [16]
+
+alignment:
+  aligned_threshold: 0.7
+  partial_threshold: 0.45
+
+explain:
+  ig_steps: 32
+  eraser_k: [0.1, 0.2, 0.3, 0.5]
+
+app:
+  max_chars: 400

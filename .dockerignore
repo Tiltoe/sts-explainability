@@ -1,0 +1,15 @@
+.venv
+.git
+**/__pycache__
+.pytest_cache
+.ruff_cache
+data
+results
+report
+notebooks
+tests
+*.pdf
+checkpoints/*
+!checkpoints/tfidf_ridge.pkl
+!checkpoints/final__bi_mean_*_seed42
+!checkpoints/final__cross_*_seed42

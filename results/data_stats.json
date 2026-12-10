@@ -1,0 +1,85 @@
+{
+  "stsb_train": {
+    "pairs": 5749,
+    "mean_tokens": 11.35066968168377,
+    "max_tokens": 62,
+    "score_mean": 2.7009990253653497,
+    "score_std": 1.464398215089866,
+    "genres": {
+      "news": 3299,
+      "captions": 2000,
+      "forums": 450
+    },
+    "bins": {
+      "[0,1)": 891,
+      "[1,2)": 882,
+      "[2,3)": 982,
+      "[3,4)": 1588,
+      "[4,5]": 1406
+    }
+  },
+  "stsb_dev": {
+    "pairs": 1500,
+    "mean_tokens": 13.133333333333333,
+    "max_tokens": 39,
+    "score_mean": 2.3639075555555555,
+    "score_std": 1.5004856495615058,
+    "genres": {
+      "captions": 625,
+      "news": 500,
+      "forums": 375
+    },
+    "bins": {
+      "[0,1)": 344,
+      "[1,2)": 254,
+      "[2,3)": 273,
+      "[3,4)": 365,
+      "[4,5]": 264
+    }
+  },
+  "stsb_test": {
+    "pairs": 1379,
+    "mean_tokens": 11.232052211747643,
+    "max_tokens": 37,
+    "score_mean": 2.607916606236403,
+    "score_std": 1.5255173576758103,
+    "genres": {
+      "captions": 625,
+      "news": 500,
+      "forums": 254
+    },
+    "bins": {
+      "[0,1)": 243,
+      "[1,2)": 198,
+      "[2,3)": 265,
+      "[3,4)": 335,
+      "[4,5]": 338
+    }
+  },
+  "sick": {
+    "pairs": 9927,
+    "mean_tokens": 9.678654175481011,
+    "max_tokens": 36,
+    "score_mean": 3.1614366122695676,
+    "score_std": 1.270245815150077
+  },
+  "paws": {
+    "pairs": 2000,
+    "mean_tokens": 21.972,
+    "max_tokens": 37,
+    "labels": {
+      "1": 1000,
+      "0": 1000
+    }
+  },
+  "esnli": {
+    "pairs": 500,
+    "mean_tokens": 12.134,
+    "max_tokens": 52,
+    "labels": {
+      "entailment": 180,
+      "contradiction": 165,
+      "neutral": 155
+    }
+  }
+}

@@ -1,0 +1,28 @@
+# Pinned versions (tested with Python 3.13, Windows 11 + CUDA 12.6 and python:3.13-slim CPU).
+# GPU: pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu126
+captum==0.9.0
+datasets==5.2.0
+ipykernel==7.4.0
+matplotlib==3.11.2
+nbconvert==7.18.0
+nbformat==5.11.1
+nltk==3.10.4
+numpy==2.5.5
+pandas==3.1.2
+plotly==7.2.0
+protobuf==7.37.0
+pytest==9.2.0
+PyYAML==6.0.4
+ruff==0.17.6
+safetensors==0.8.0
+scikit-learn==1.10.0
+scipy==1.18.1
+sentencepiece==0.2.3
+spacy==3.8.21
+streamlit==1.68.0
+tiktoken==0.14.0
+tokenizers==0.23.3
+torch==2.14.1
+tqdm==4.70.1
+transformers==5.27.0
+huggingface_hub==2.7.0
