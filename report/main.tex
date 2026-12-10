@@ -28,19 +28,19 @@
 \maketitle
 
 \begin{abstract}
-\noindent We build a Semantic Textual Similarity (STS) system that predicts a 0--5 score and explains it by
-marking which concepts of two sentences agree and which differ, at word, phrase and sentence level. On the STS
-Benchmark, a ladder of five models climbs from lemma Jaccard (test Spearman \NumJaccardtestSpearman) to a fine-tuned
-DeBERTa-v3-small cross-encoder (\NumCrosstestSpearman{}~$\pm$~\NumCrosstestSpearmanstd{} over three seeds). Every
-step but one is significant under a paired bootstrap and the Williams test. The models collapse on PAWS word-order
-swaps, where every model gives non-paraphrases a mean score of at least \NumTFIDFpawsneg. Fine-tuning on STS-B even lowers the PAWS
-ROC-AUC (from \NumMiniLMZSpawsAuc{} to \NumCrosspawsAuc). Word alignments from a fine-tuned MiniLM bi-encoder
-expose differences such as negation or changed numbers. Greedy and Hungarian alignment are practically identical.
-On the faithfulness side, word occlusion is the only explanation that clearly beats a random ranking. Integrated
-Gradients with a \texttt{[PAD]} baseline is \emph{less} comprehensive than random. Raw attention is the most
-plausible explanation against e-SNLI human highlights, yet barely faithful. A pre-annotated analysis of
-\NumErrornErrors{} errors identifies named entities, role inversions, distant paraphrases and doubtful gold
-scores as the main failure modes. All tables can be recomputed on CPU from released per-example predictions.
+\noindent I built a Semantic Textual Similarity (STS) system that predicts a 0--5 score and explains it by showing
+which concepts of the two sentences agree and which differ, at word, phrase and sentence level. On the STS
+Benchmark, five models go from lemma Jaccard (test Spearman \NumJaccardtestSpearman) to a fine-tuned
+DeBERTa-v3-small cross-encoder (\NumCrosstestSpearman{}~$\pm$~\NumCrosstestSpearmanstd{} over three seeds), and
+every step but one is significant. All of them break on PAWS word-order swaps, scoring non-paraphrases at
+\NumTFIDFpawsneg{} or more on average, and fine-tuning on STS-B makes this worse: the PAWS ROC-AUC drops from
+\NumMiniLMZSpawsAuc{} to \NumCrosspawsAuc. Word alignments from a fine-tuned MiniLM bi-encoder expose negations
+and changed numbers, and the Hungarian algorithm brings nothing over greedy matching. Explanations that convince
+people are not the ones that reflect the model. Word occlusion is the only method that beats a random ranking
+on both faithfulness metrics, while Integrated Gradients does worse than random, even after I fixed an integration
+error in my implementation. Raw attention matches e-SNLI human highlights best but is barely faithful.
+A pre-annotated analysis of \NumErrornErrors{} errors points to named entities, role inversions, distant
+paraphrases and doubtful gold scores. Every table can be recomputed on a CPU.
 \end{abstract}
 
 \input{sections/method}

@@ -1,27 +1,28 @@
 # Explainable Semantic Textual Similarity
 
-NLP final project (CentraleSupélec) — Option 6, *Semantic Textual Similarity with Explainability*.
+NLP final project (CentraleSupélec), Option 6: *Semantic Textual Similarity with Explainability*.
 
 ## 1. Overview
 
-Given two sentences, the system predicts a similarity score between 0 (unrelated) and 5 (equivalent), as in the
-STS Benchmark (Cer et al., 2017). It also explains the score: it shows which concepts of the two sentences match,
-which ones are paired but differ, and which ones have no counterpart.
+The system takes two sentences and predicts how close they are in meaning, from 0 (unrelated) to 5 (equivalent),
+as in the STS Benchmark (Cer et al., 2017). A number alone tells you little, so it also shows *why*: which words of
+the two sentences match, which ones are paired but mean something different, and which ones have no counterpart.
 
-We compare five models of increasing complexity on STS-B, all trained and selected on the official train/dev
-splits. The test split was used once, at the end. The models are: lemma Jaccard, TF-IDF cosine and TF-IDF + Ridge
-regression over five features, zero-shot `all-MiniLM-L6-v2`, the same bi-encoder fine-tuned with our own PyTorch
-loop, and a `deberta-v3-small` cross-encoder. Robustness is checked out of domain on SICK-R and on adversarial
-PAWS pairs (word-order swaps).
+I compared five models, from the simplest to the most expensive: lemma Jaccard, TF-IDF cosine (then a Ridge
+regression on five lexical features), zero-shot `all-MiniLM-L6-v2`, the same bi-encoder fine-tuned with my own
+PyTorch loop, and a `deberta-v3-small` cross-encoder. Every choice was made on the STS-B dev split; the test split
+was scored once, at the end. I also ran the models on SICK-R and on PAWS, whose pairs share all their words but
+swap who does what. I expected PAWS to be hard. I did not expect fine-tuning to make it worse, which it does.
 
-Explanations are produced at three levels. At word level we align contextual embeddings (greedy or Hungarian).
-At phrase level we align spaCy noun chunks. At sentence level we use the pooled cosine. For the cross-encoder we
-compute attributions with Integrated Gradients, occlusion and raw attention. We measure how **faithful** the
-explanations are (ERASER comprehensiveness and sufficiency, deletion/insertion curves) and how **plausible** they
-are (agreement with e-SNLI human highlights).
+For the explanations, the word level aligns contextual embeddings (greedy or Hungarian matching), the phrase level
+aligns spaCy noun chunks, and the sentence level is the pooled cosine itself. For the cross-encoder I computed
+Integrated Gradients, occlusion and raw attention. I then asked two separate questions: are the explanations
+**faithful** (does deleting the highlighted words change the score: ERASER comprehensiveness and sufficiency,
+deletion/insertion curves), and are they **plausible** (do they match what humans highlight in e-SNLI)? The two
+answers turned out to be quite different.
 
-All numbers below come from files in `results/`. `make eval` recomputes them on CPU from the saved per-example
-predictions, without any model weights.
+Every number below is read from a file in `results/`. `make eval` rebuilds all of them on CPU from the saved
+per-example predictions; no model weights are needed for that.
 
 <!-- KEY-RESULTS:START -->
 | System | Dev ρ | Test r | Test ρ | Test MSE | SICK-R ρ | PAWS AUC |
@@ -36,8 +37,8 @@ predictions, without any model weights.
 
 ## 2. Installation
 
-Python 3.11+ (tested with 3.13). On Windows, put the virtual environment at a short path: spaCy DLLs fail to load
-when the path is too long (see `NOTES.md`).
+Python 3.11 or later (I used 3.13). On Windows, keep the virtual environment at a short path: spaCy failed to load
+its DLLs when my venv sat inside a deeply nested project folder (details in `NOTES.md`).
 
 ```bash
 python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
@@ -45,11 +46,11 @@ python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\a
 make setup                                            # pip install -r requirements.txt + spaCy model
 ```
 
-Without `make`, run the commands written in the `Makefile` directly. Every target is a single Python command.
+Each `make` target is a single Python command, so without `make` you can copy the command from the `Makefile`.
 
 ## 3. Dataset
 
-`make data` runs `data/scripts/download.py` followed by `python -m src.preprocessing`.
+`make data` runs `data/scripts/download.py`, then `python -m src.preprocessing`.
 
 <!-- DATA-STATS:START -->
 | Split | Pairs | Mean tokens / sentence | Details |
@@ -62,15 +63,18 @@ Without `make`, run the commands written in the `Makefile` directly. Every targe
 | e-SNLI test sample | 500 | 12.1 | entailment 180, contradiction 165, neutral 155 |
 <!-- DATA-STATS:END -->
 
-* **STS-B**: the Hugging Face mirror `mteb/stsbenchmark-sts`. It keeps the official splits and the *genre*
-  column. The original ixa2 tarball returns HTTP 403.
-* **SICK-R**: 9,927 pairs from `mteb/sickr-sts`. The 1–5 scale is mapped linearly to 0–5. Only MSE depends on this.
-* **PAWS-Wiki** (`labeled_final` test): a balanced sample of 2,000 pairs. Labels are binary, so we report ROC-AUC.
-* **e-SNLI** (test CSV of the official repository): 500 pairs with token-level human highlights. We use the union
-  of the 3 annotators.
-* **Preprocessing**: NFKC Unicode normalisation, quote normalisation and whitespace collapsing. Case is kept
-  because the Transformers handle it. Lemmas, POS tags, chunks and entities come from spaCy `en_core_web_sm`.
-  Inputs are truncated at 128 sub-words. The longest STS-B sentence has 70 MiniLM sub-words, and only 1 of the 8,628 cross-encoder pairs (129 sub-words) is truncated (`results/length_stats.json`).
+* **STS-B** comes from the Hugging Face mirror `mteb/stsbenchmark-sts`. The original ixa2 tarball returned HTTP
+  403, and the other mirrors I found drop the *genre* column, which I needed for the per-genre breakdown.
+* **SICK-R**: 9,927 pairs from `mteb/sickr-sts`. I mapped its 1–5 scale linearly to 0–5; correlations do not
+  change, only MSE does.
+* **PAWS-Wiki** (`labeled_final` test): a balanced sample of 2,000 pairs. The labels are binary, so I report
+  ROC-AUC of the predicted score.
+* **e-SNLI** (test CSV from the official repository): 500 pairs with word-level human highlights. I take the union
+  of the three annotators.
+* **Preprocessing** is light: NFKC normalisation, straight quotes, collapsed whitespace. I kept the case because
+  the Transformer tokenizers use it. Lemmas, POS tags, chunks and entities come from spaCy `en_core_web_sm`. Inputs
+  are cut at 128 sub-words; the longest STS-B sentence has 70 MiniLM sub-words, and a single cross-encoder pair out
+  of 8,628 (129 sub-words) is truncated (`results/length_stats.json`).
 
 ## 4. Model Architecture
 
@@ -83,14 +87,17 @@ Without `make`, run the commands written in the `Makefile` directly. Every targe
 | 4 | Same bi-encoder, fine-tuned with `MSE(cos(u,v), y/5)` | `BiEncoder` + `src/training.py` | 22.7 M |
 | 5 | `deberta-v3-small` cross-encoder, `[CLS] s1 [SEP] s2` → linear → `5·σ(·)`, BCE on `y/5` | `CrossEncoder` | 141.3 M (98.4 M of them in the 128k-token embedding matrix) |
 
-The training loop is written by hand (`src/training.py::train_model`). It uses AdamW without decay on biases and
-LayerNorm, linear warm-up over 10 % of the steps followed by linear decay, gradient clipping at 1.0 and bf16
-autocast on GPU. We do not use `sentence_transformers.fit`. Explanations live in `src/explain.py`.
+The training loop is hand-written (`src/training.py::train_model`) rather than `sentence_transformers.fit`, so that
+every step is visible: AdamW with no weight decay on biases and LayerNorm, linear warm-up over the first 10 % of
+steps then linear decay, gradient clipping at 1.0, bf16 autocast on GPU. One trap nearly slipped through: transformers 5
+loads `deberta-v3-small` in float16 by default, so I force float32 weights and let autocast handle the bf16 maths.
+The explanation code is in `src/explain.py`.
 
 ## 5. Hyperparameter tuning
 
-We run a grid search on STS-B **dev** with seed 42 (`python -m src.training hp`). For each model, the configuration
-with the best dev Spearman is then retrained with 3 seeds (13, 42, 1234).
+I ran a grid search on STS-B **dev** with seed 42 (`python -m src.training hp`), then retrained the best
+configuration of each model with three seeds (13, 42, 1234). The grid turned out to be flat: about one Spearman
+point separates the best and the worst configuration, so the exact values matter less than I had assumed.
 
 <!-- HP:START -->
 | Model | Configs | Best (lr, epochs, batch) | Best dev ρ | Worst dev ρ |
@@ -98,7 +105,7 @@ with the best dev Spearman is then retrained with 3 seeds (13, 42, 1234).
 | bi | 12 | 5e-05, 2, 16 | 89.8 | 89.0 |
 | cross | 6 | 5e-05, 2, 16 | 90.4 | 89.3 |
 
-Full table: `results/tables/hp_search.csv` (and appendix table in `report.pdf`).
+The full grid is in `results/tables/hp_search.csv` and in the appendix of `report.pdf`.
 <!-- HP:END -->
 
 ## 6. Training
@@ -108,9 +115,12 @@ make train          # = python -m src.training all  (baselines, hp, final, ablat
 make explain        # explanation experiments (needs the checkpoints written by `final`)
 ```
 
-On a laptop RTX 4070 the whole `make train` took 49 minutes of fine-tuning in total (sum of `train_time_s` in `results/runs.jsonl`; explanations and data download add a few minutes). On CPU, use `notebooks/train_colab.ipynb` (free T4
-GPU) and download `results/` afterwards. Every run appends a line to `results/runs.jsonl` and writes
-`results/predictions/<run>__<split>.csv`. Each stage resumes from where it stopped if interrupted.
+On my laptop RTX 4070, all fine-tuning runs together took 49 minutes (sum of `train_time_s` in
+`results/runs.jsonl`); explanations and the data download add a few minutes. Without a GPU, use
+`notebooks/train_colab.ipynb` on a free T4 and download `results/` afterwards. Each run appends a line to
+`results/runs.jsonl` and writes `results/predictions/<run>__<split>.csv`. A stage that is interrupted picks up where
+it stopped: I added this after a crash halfway through the grid (HTTP 429 from the Hugging Face Hub, see
+`NOTES.md`).
 
 ## 7. Evaluation
 
@@ -128,13 +138,14 @@ python report/make_figures.py
 | Significance (bootstrap + Williams) | `results/tables/significance_*.csv` | `python -m src.analysis` |
 | Genre / gold-bin breakdowns | `results/tables/breakdown_*.csv` | `python -m src.analysis` |
 | Faithfulness, plausibility, levels | `results/tables/explain_*.csv` | `python -m src.analysis` (from `results/explain_*.csv` written by `make explain`) |
+| IG completeness check | `results/ig_completeness.json` | `python -m src.ig_check` |
 | Error categories | `results/tables/error_stats.csv`, `results/error_annotations.csv` | `python -m src.errors` |
 | Figures | `report/figures/*.pdf` | `python report/make_figures.py` |
 | Numbers quoted in the text | `report/tables/numbers.tex` | `python -m src.analysis` |
 | README key results, data stats, HP, evaluation blocks | `README.md` | `python report/fill_readme.py` |
 
-Metrics: Pearson *r* and Spearman ρ (× 100, primary), MSE. For PAWS: ROC-AUC. For explanations:
-comprehensiveness, sufficiency, deletion/insertion AUC, token-F1 and AUPRC.
+Score metrics are Pearson *r* and Spearman ρ (× 100; Spearman is the one I rank by) and MSE, plus ROC-AUC on PAWS.
+Explanations are scored with comprehensiveness, sufficiency, deletion/insertion AUC, token-F1 and AUPRC.
 
 <!-- EVAL:START -->
 **Significance (test, paired bootstrap on Spearman, 95% CI; Williams test).**
@@ -158,11 +169,11 @@ comprehensiveness, sufficiency, deletion/insertion AUC, token-F1 and AUPRC.
 | bi_occlusion | +0.44 [+0.36, +0.51] | -0.97 [-1.08, -0.85] | 0.58 |
 | ce_attention_last | +0.05 [-0.01, +0.11] | -0.32 [-0.40, -0.25] | 0.61 |
 | ce_attention_mean | +0.01 [-0.06, +0.08] | -0.05 [-0.12, +0.03] | 0.57 |
-| ce_ig | -0.11 [-0.18, -0.03] | +0.01 [-0.07, +0.08] | 0.51 |
+| ce_ig | -0.11 [-0.18, -0.03] | +0.01 [-0.06, +0.08] | 0.52 |
 | ce_occlusion | +0.23 [+0.16, +0.30] | -0.97 [-1.09, -0.86] | 0.57 |
 | random | 0 | 0 | 0.44 |
 
-Higher comprehensiveness and *lower* sufficiency mean a more faithful ranking.
+A faithful ranking has higher comprehensiveness and *lower* sufficiency than random.
 
 **Errors** (best model, cross-encoder seed 42, |pred − gold| > 1): 181 STS-B test pairs (13.1%; 103 over-, 78 under-estimations) + 40 PAWS pairs. Error rate per genre: forums 31%, news 9%, captions 9%. Per-category counts: `results/tables/error_stats.csv`.
 <!-- EVAL:END -->
@@ -173,12 +184,12 @@ Higher comprehensiveness and *lower* sufficiency mean a more faithful ranking.
 make app            # streamlit run app.py  -> http://localhost:8501
 ```
 
-The demo runs on CPU. It has two text boxes and a CSV upload for batch scoring (up to 500 rows). The model is
-chosen in the sidebar, and the score is shown on a 0–5 gauge together with inference time and model size. The
-word-alignment heatmap uses Hungarian or greedy matching, and the sentences are highlighted: green means the words
-agree, red means they are matched but differ, grey means unaligned. The demo also shows a chunk-alignment table,
-Integrated Gradients for the cross-encoder, and ready-made examples (paraphrase, negation, numbers, PAWS role
-swap). Empty or over-long (> 400 characters) inputs are rejected with a message.
+The demo runs on CPU. You type two sentences (or upload a CSV of up to 500 pairs), pick a model in the sidebar,
+and get the score on a 0–5 gauge with the inference time and the model size next to it. Below that, the
+word-alignment heatmap (Hungarian or greedy) and the highlighted sentences: green where the words agree, red where
+they are matched but differ, grey where a word has no counterpart. There is also a chunk-alignment table, an
+optional Integrated Gradients view for the cross-encoder, and four ready-made examples (paraphrase, negation,
+numbers, PAWS role swap). Empty inputs and inputs over 400 characters get a message instead of a score.
 
 ## 9. Docker
 
@@ -187,9 +198,9 @@ make docker         # docker build -t sts-explain .
 make docker-run     # docker run --rm -p 8501:8501 sts-explain
 ```
 
-The image is CPU-only (`python:3.13-slim` and the CPU build of PyTorch). It runs as a non-root user (`appuser`),
-has a `HEALTHCHECK` on `/_stcore/health` and exposes port 8501. It contains the seed-42 checkpoints and the
-zero-shot model, so it runs offline.
+The image is CPU-only (`python:3.13-slim` with the CPU build of PyTorch), runs as the non-root user `appuser`, has
+a `HEALTHCHECK` on `/_stcore/health` and exposes port 8501. The seed-42 checkpoints and the zero-shot model are
+baked in, so it works offline.
 
 ## 10. Project Structure
 
@@ -210,7 +221,7 @@ zero-shot model, so it runs offline.
 ├── notebooks/              exploration, analysis, Colab training
 ├── tests/                  pytest, offline (tiny random BERT)
 ├── results/                predictions, runs.jsonl, tables, explanation CSVs, error sheet
-├── report/                 LaTeX source, refs.bib, make_figures.py
+├── report/                 LaTeX source, refs.bib, make_figures.py, fill_readme.py
 ├── NOTES.md                decisions and bugs log
 └── report.pdf
 ```
@@ -218,12 +229,13 @@ zero-shot model, so it runs offline.
 ## 11. Future Work
 
 <!-- FUTURE:START -->
-* **Word order / role inversion.** All models fail on PAWS (best PAWS AUC is only 62.4); fine-tuning on STS-B makes it worse. Adding PAWS-style adversarial pairs (or a word-order auxiliary loss) is the first thing to try.
-* **Forums.** The forum genre has the highest error rate; more in-genre training data or domain-adaptive pre-training would help.
-* **Faithful explanations for the cross-encoder.** Integrated Gradients was less faithful than random on comprehensiveness; try other baselines (e.g. [MASK], blurred embeddings) or more steps.
-* **Pooling.** Max pooling degrades after fine-tuning (82.6 → 77.1 dev ρ); understanding why is open.
-* **Human validation** of `results/error_annotations.csv` and of the alignment labels (only automatic pre-annotation so far).
-* Larger encoders (DeBERTa-v3-base/large) and distillation of the cross-encoder into the bi-encoder.
+The most obvious gap is word order. Every model fails on PAWS (the best AUC is 62.4), and fine-tuning on STS-B makes it worse. I would first add PAWS-style swapped pairs with low target scores to the training data and check that STS-B does not drop.
+
+Forum sentences cause a disproportionate share of the errors. More in-genre data, or domain-adaptive pre-training on forum text, would be the next thing to try there.
+
+On the explanation side: Integrated Gradients is less comprehensive than a random ranking (-0.11, CI [-0.18, -0.03]). The baseline is my main suspect; I only tried [PAD], and [MASK] or a blurred embedding would be cheap to test. I also cannot explain why max pooling gets worse with fine-tuning (82.6 → 77.1 dev ρ).
+
+The error categories and the alignment labels have not been checked by a person yet; `results/error_annotations.csv` is ready for that review. Larger encoders (DeBERTa-v3-base) and distilling the cross-encoder into the bi-encoder are the last items on my list.
 <!-- FUTURE:END -->
 
 ## 12. References
@@ -236,13 +248,13 @@ zero-shot model, so it runs offline.
 * Agirre et al. 2016, Lopez-Gazpio et al. 2017 — interpretable STS. Zhang et al. 2020 — BERTScore.
 * Graham & Baldwin 2014, Steiger 1980 — tests on dependent correlations. Kuhn 1955 — Hungarian algorithm.
 
-Full BibTeX: `report/refs.bib`. External code used: Hugging Face `transformers`, `captum`, `spaCy`, `scikit-learn`,
-`scipy`, `streamlit`. No code was copied from other students' repositories.
+The full BibTeX is in `report/refs.bib`. Libraries used: Hugging Face `transformers`, `captum`, `spaCy`,
+`scikit-learn`, `scipy`, `streamlit`. No code was copied from other students.
 
 ## AI assistance
 
-This project was built with **Claude Code** (Anthropic), an AI coding agent. Working from the assignment brief, it
-wrote the code, tests, experiments, figures, this README and the report draft, ran every experiment, and kept a
-log of its decisions and bugs in `NOTES.md`. The author is responsible for checking the work. In particular, the
-error pre-annotations (`results/error_annotations.csv`, column `validated_by_human`) were generated automatically
-and must be reviewed by a human.
+I built this project with **Claude Code** (Anthropic's coding agent), starting from the assignment brief. It wrote
+most of the code and the tests, ran the experiments, produced the figures and drafted the report and this README;
+the text was later rewritten in a more personal style. Its log of decisions and bugs is `NOTES.md`. I am
+responsible for checking the result. The error categories in `results/error_annotations.csv` are automatic
+pre-annotations: the `validated_by_human` column stays empty until I have reviewed each row.

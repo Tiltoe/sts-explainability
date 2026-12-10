@@ -18,6 +18,7 @@ Step & Command \\
 Data & \texttt{python data/scripts/download.py \&\& python -m src.preprocessing} \\
 Training (GPU) & \texttt{python -m src.training all} \\
 Explanations (GPU/CPU) & \texttt{python -m src.explain} \\
+IG completeness check & \texttt{python -m src.ig\_check} \\
 All tables, numbers in text (CPU) & \texttt{python -m src.analysis} \\
 Error sheet & \texttt{python -m src.errors} \\
 Figures & \texttt{python report/make\_figures.py} \\
@@ -29,6 +30,7 @@ Tests & \texttt{python -m pytest tests} \\
 generated from \texttt{results/}. Seeds: 13, 42, 1234 (fine-tuning), 42 (sampling).
 
 \section{AI assistance}
-This project, including code, experiments and the first draft of this report, was produced with Claude Code
-(Anthropic), an AI coding agent working from the assignment brief. Its decision log is in \texttt{NOTES.md}.
-The author is responsible for reviewing the outputs; the error pre-annotations are explicitly left for human validation.
+I built this project with Claude Code (Anthropic's coding agent), starting from the assignment brief. It wrote most
+of the code and the tests, ran the experiments, produced the figures and drafted this report, whose text was later
+rewritten in a more personal style. Its log of decisions and bugs is \texttt{NOTES.md}. I am responsible for
+checking the result. The error categories are automatic pre-annotations that I still have to validate by hand.

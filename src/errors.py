@@ -6,8 +6,8 @@
   empty ``validated_by_human`` column for manual review;
 * ``results/tables/error_stats.csv`` and ``report/tables/errors.tex``.
 
-The pre-annotation is a set of transparent heuristics; it is a starting point
-for human validation, **not** a ground truth.
+The categories come from simple, inspectable rules. They are a starting point
+for a human reviewer, **not** ground truth.
 """
 
 from __future__ import annotations

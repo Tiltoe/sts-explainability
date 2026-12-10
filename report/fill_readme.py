@@ -47,7 +47,7 @@ def hp() -> str:
         out.append(f"| {m} | {len(g)} | {b.lr:g}, {int(b.epochs)}, {int(b.batch_size)} | "
                    f"{b.dev_spearman:.1f} | {w:.1f} |")
     out.append("")
-    out.append("Full table: `results/tables/hp_search.csv` (and appendix table in `report.pdf`).")
+    out.append("The full grid is in `results/tables/hp_search.csv` and in the appendix of `report.pdf`.")
     return "\n".join(out)
 
 
@@ -76,7 +76,7 @@ def evaluation() -> str:
     if "random" in pl.index:
         lines.append(f"| random | 0 | 0 | {pl.loc['random', 'auprc']:.2f} |")
     lines.append("")
-    lines.append("Higher comprehensiveness and *lower* sufficiency mean a more faithful ranking.")
+    lines.append("A faithful ranking has higher comprehensiveness and *lower* sufficiency than random.")
 
     e = json.loads((TAB / "error_summary.json").read_text(encoding="utf-8"))
     lines += ["", f"**Errors** (best model, cross-encoder seed 42, |pred − gold| > 1): {e['n_stsb']} STS-B test pairs "
@@ -90,22 +90,33 @@ def evaluation() -> str:
 def future() -> str:
     """Future work, tied to measured weaknesses."""
     pool = pd.read_csv(TAB / "ablation_pooling.csv").set_index("pooling")
-    main = pd.read_csv(TAB / "main_results.csv") if (TAB / "main_results.csv").exists() else None
-    paws = ""
-    if main is not None and "paws_auc" in main.columns:
-        paws = f" (best PAWS AUC is only {main.paws_auc.max():.1f})"
-    return "\n".join([
-        f"* **Word order / role inversion.** All models fail on PAWS{paws}; fine-tuning on STS-B makes it worse. "
-        "Adding PAWS-style adversarial pairs (or a word-order auxiliary loss) is the first thing to try.",
-        "* **Forums.** The forum genre has the highest error rate; more in-genre training data or "
-        "domain-adaptive pre-training would help.",
-        "* **Faithful explanations for the cross-encoder.** Integrated Gradients was less faithful than random "
-        "on comprehensiveness; try other baselines (e.g. [MASK], blurred embeddings) or more steps.",
-        f"* **Pooling.** Max pooling degrades after fine-tuning ({pool.loc['max', 'zero_shot']:.1f} → "
-        f"{pool.loc['max', 'fine_tuned']:.1f} dev ρ); understanding why is open.",
-        "* **Human validation** of `results/error_annotations.csv` and of the alignment labels (only automatic "
-        "pre-annotation so far).",
-        "* Larger encoders (DeBERTa-v3-base/large) and distillation of the cross-encoder into the bi-encoder.",
+    main = pd.read_csv(TAB / "main_results.csv")
+    vs = pd.read_csv(TAB / "explain_faithfulness_vs_random.csv").set_index("method")
+    ig = vs.loc["ce_ig"]
+    if ig.comprehensiveness_hi < 0:
+        ig_text = (f"Integrated Gradients is less comprehensive than a random ranking "
+                   f"({ig.comprehensiveness_diff:+.2f}, CI [{ig.comprehensiveness_lo:+.2f}, "
+                   f"{ig.comprehensiveness_hi:+.2f}]). The baseline is my main suspect")
+    elif ig.comprehensiveness_lo > 0:
+        ig_text = (f"Integrated Gradients beats a random ranking on comprehensiveness "
+                   f"({ig.comprehensiveness_diff:+.2f}) but stays behind occlusion. "
+                   "Other baselines might close the gap")
+    else:
+        ig_text = (f"Integrated Gradients is no better than a random ranking on comprehensiveness "
+                   f"({ig.comprehensiveness_diff:+.2f}, CI [{ig.comprehensiveness_lo:+.2f}, "
+                   f"{ig.comprehensiveness_hi:+.2f}]). The baseline is my main suspect")
+    return "\n\n".join([
+        f"The most obvious gap is word order. Every model fails on PAWS (the best AUC is "
+        f"{main.paws_auc.max():.1f}), and fine-tuning on STS-B makes it worse. I would first add PAWS-style swapped "
+        "pairs with low target scores to the training data and check that STS-B does not drop.",
+        "Forum sentences cause a disproportionate share of the errors. More in-genre data, or domain-adaptive "
+        "pre-training on forum text, would be the next thing to try there.",
+        f"On the explanation side: {ig_text}; I only tried [PAD], and [MASK] or a blurred embedding would be cheap "
+        "to test. I also cannot explain why max pooling gets worse with fine-tuning "
+        f"({pool.loc['max', 'zero_shot']:.1f} → {pool.loc['max', 'fine_tuned']:.1f} dev ρ).",
+        "The error categories and the alignment labels have not been checked by a person yet; "
+        "`results/error_annotations.csv` is ready for that review. Larger encoders (DeBERTa-v3-base) and distilling "
+        "the cross-encoder into the bi-encoder are the last items on my list.",
     ])
 
 

@@ -1,74 +1,105 @@
 # NOTES — décisions et bugs
 
-Journal de bord du projet (ordre chronologique).
+Journal du projet, dans l'ordre chronologique. Le projet a été réalisé avec Claude Code (voir la section
+« AI assistance » du README) ; ce fichier garde la trace des choix faits en cours de route et des problèmes
+rencontrés.
 
 ## Phase 1 — environnement et données
 
-- **Matériel** : NVIDIA RTX 4070 Laptop (8 Go VRAM, CUDA 12.6 via les roues PyTorch cu126), 22 cœurs logiques, Windows 11.
-  Python 3.13 dans `.venv`. → tout l'entraînement se fait sur GPU local ; la démo et le recalcul des tableaux tournent sur CPU.
-  Le notebook Colab `notebooks/train_colab.ipynb` est fourni quand même (sur CPU l'entraînement du cross-encodeur dépasse 30 min).
-- **STS-B** : l'archive officielle (ixa2.si.ehu.eus) renvoie HTTP 403. On utilise le miroir `mteb/stsbenchmark-sts`
-  qui conserve les splits officiels (5 749 / 1 500 / 1 379) **et la colonne genre** (contrairement à `glue/stsb`
-  ou `sentence-transformers/stsb`).
-- **SICK-R** : `mteb/sickr-sts` (9 927 paires, échelle 1–5 ramenée à 0–5 par `(x-1)*5/4` ; transformation monotone →
-  Pearson/Spearman inchangés, seule la MSE en dépend).
-- **PAWS** : PAWS-Wiki `labeled_final` test, sous-échantillon équilibré de 2 000 paires. Étiquettes binaires →
-  métrique principale = ROC-AUC du score prédit, plus accuracy au seuil 2,5 et score moyen par classe.
-- **e-SNLI** : CSV officiel (GitHub de Camburu). Rationale humaine = mots marqués `*...*`. On prend l'**union**
-  des 3 annotateurs (≥1 vote), et on écarte les paires où les annotateurs n'ont pas tokenisé de façon identique.
-  500 paires tirées avec la seed 42.
-- Bug corrigé : précédence `or`/`and` dans `parse_esnli_marked`.
-- Le dépôt git englobant est le dossier utilisateur entier → on initialise un dépôt dédié au projet.
-- **Chemin trop long (Windows)** : l'import de spaCy échouait (`DLL load failed ... Nom de fichier trop long`) car le
-  venv était dans le dossier du projet, au chemin très long. → venv déplacé vers un chemin court (`~/.venvs/sts`).
-- Pandas 3 : `groupby(...).apply` ne renvoie plus la colonne de groupe → échantillonnage stratifié réécrit avec des masques.
-- STS-B train utilise le libellé de genre `main-forum` (dev/test : `main-forums`) → les deux sont mappés sur `forums`.
-- Transformers 5 : `BertTokenizerFast(vocab_file=...)` ignore le fichier de vocabulaire (taille 5) → fixture de test
-  construite avec `vocab=dict`.
+**Matériel.** Je travaille sur un portable Windows 11 avec une RTX 4070 Laptop (8 Go de VRAM, CUDA 12.6 via les roues
+PyTorch cu126) et 22 cœurs logiques. Tout l'entraînement se fait donc sur le GPU local ; la démo et le recalcul des
+tableaux tournent sur CPU. J'ai quand même fourni `notebooks/train_colab.ipynb`, parce que sur CPU l'entraînement du
+cross-encodeur dépasse les 30 minutes.
+
+**Données.** L'archive officielle de STS-B (ixa2.si.ehu.eus) renvoie HTTP 403. J'ai pris le miroir
+`mteb/stsbenchmark-sts`, le seul que j'ai trouvé qui garde à la fois les splits officiels (5 749 / 1 500 / 1 379) et
+la colonne genre ; `glue/stsb` et `sentence-transformers/stsb` la perdent. Pour SICK-R, `mteb/sickr-sts` (9 927
+paires) : je ramène l'échelle 1–5 à 0–5 par `(x-1)*5/4`, une transformation monotone qui ne touche que la MSE. Pour
+PAWS, j'ai tiré un sous-échantillon équilibré de 2 000 paires du test PAWS-Wiki `labeled_final` ; comme les
+étiquettes sont binaires, la métrique principale est l'AUC du score prédit, complétée par l'accuracy au seuil 2,5 et
+le score moyen par classe. Pour e-SNLI, j'utilise le CSV officiel (GitHub de Camburu) : la rationale humaine est
+l'ensemble des mots marqués `*...*`, j'en prends l'**union** sur les trois annotateurs et j'écarte les paires où ils
+n'ont pas tokenisé de la même façon. 500 paires, seed 42.
+
+**Bugs de cette phase.**
+- Une précédence `or`/`and` fausse dans `parse_esnli_marked`, corrigée.
+- Le dépôt git englobant était tout le dossier utilisateur ; j'ai initialisé un dépôt dédié au projet.
+- spaCy refusait de s'importer (`DLL load failed ... Nom de fichier trop long`) : le venv était dans le dossier du
+  projet, à un chemin trop long pour Windows. Je l'ai déplacé vers `~/.venvs/sts`.
+- Avec pandas 3, `groupby(...).apply` ne renvoie plus la colonne de groupe ; j'ai réécrit l'échantillonnage
+  stratifié avec des masques.
+- Le train de STS-B écrit le genre `main-forum` alors que dev et test écrivent `main-forums` ; les deux sont
+  ramenés à `forums`.
+- Dans transformers 5, `BertTokenizerFast(vocab_file=...)` ignore le fichier et produit un vocabulaire de taille 5.
+  La fixture de test construit donc le tokenizer avec `vocab=dict`.
 
 ## Phase 2 — baselines
 
-- Ridge : l'alpha n'a quasiment aucun effet (5 variables standardisées, 5 749 exemples) ; on garde le meilleur sur le dev
-  (0,01). Coefficients standardisés dans `results/ridge_coefficients.csv`.
-- Zero-shot MiniLM : pooling mean (celui de l'entraînement du modèle) >> max > CLS sur le dev.
+L'alpha de la Ridge n'a presque aucun effet (cinq variables standardisées pour 5 749 exemples) ; je garde le
+meilleur sur le dev (0,01). Les coefficients standardisés sont dans `results/ridge_coefficients.csv`. Pour MiniLM en
+zero-shot, le pooling mean, celui avec lequel le modèle a été entraîné, est nettement devant max, lui-même devant CLS.
 
 ## Phase 3 — modèles fine-tunés
 
-- **Bug sérieux évité** : transformers 5 charge `microsoft/deberta-v3-small` en **float16** (dtype du checkpoint) par
-  défaut. Entraîner ainsi = poids maîtres en fp16 + tête en fp32 (erreur de dtype dans IG). → chargement forcé en
-  `dtype=torch.float32`, l'autocast bf16 ne s'applique qu'aux calculs.
-- **Crash HTTP 429** : transformers 5 appelle le Hub (`kernels`) à chaque `model.train()/eval()` pour « kernelizer »
-  les couches ; au bout de quelques runs, rate-limit → crash. → `USE_HUB_KERNELS=NO` dans `models/__init__.py` et
-  `src/__init__.py`. Les 4 premiers runs HP (avec kernels) ont été jetés (`results/_discarded/`) et tout relancé
-  pour que toutes les configurations soient calculées de la même façon.
-- `run_config` saute les runs déjà présents dans `results/runs.jsonl` → les étapes sont reprenables.
-- Sélection : dernière époque (pas d'early stopping sur le dev, l'époque est un hyperparamètre de la grille).
-- Résultat : meilleure config lr 5e-5, 2 époques, bs 16 pour les deux modèles ; écart max-min de la grille faible
-  (~1 point de ρ dev). Temps total de fine-tuning : 49 min (RTX 4070 laptop).
+Le piège le plus sérieux de cette phase : transformers 5 charge `microsoft/deberta-v3-small` en **float16** par
+défaut (le dtype du checkpoint). Entraîner ainsi aurait donné des poids maîtres en fp16 avec une tête en fp32, et je
+ne m'en suis rendu compte que par une erreur de dtype dans IG. Je force maintenant `dtype=torch.float32` au
+chargement ; l'autocast bf16 ne concerne que les calculs.
+
+Deuxième surprise : transformers 5 contacte le Hub (`kernels`) à chaque `model.train()` / `model.eval()` pour
+remplacer certaines couches. Après quelques runs, le Hub répond HTTP 429 et le script plante. J'ai désactivé ce
+mécanisme (`USE_HUB_KERNELS=NO` dans `models/__init__.py` et `src/__init__.py`). Les quatre premiers runs de la
+grille, faits avec les kernels, sont dans `results/_discarded/` ; j'ai tout relancé pour que toutes les
+configurations soient calculées de la même façon. Depuis, `run_config` saute les runs déjà présents dans
+`results/runs.jsonl`, ce qui rend chaque étape reprenable.
+
+Je garde la dernière époque, sans early stopping sur le dev : le nombre d'époques fait partie de la grille. La
+meilleure configuration est la même pour les deux modèles (lr 5e-5, 2 époques, batch 16), et l'écart entre la
+meilleure et la pire configuration est d'environ un point de ρ dev. Au total, le fine-tuning a pris 49 minutes.
 
 ## Phase 4 — expériences, significativité, explicabilité
 
-- Significativité : bootstrap apparié (2 000 tirages) + test de Williams, appariés par seed, on rapporte la p-valeur
-  **max** sur les 3 seeds (conservateur). TF-IDF cosinus vs Jaccard : **non significatif** (rapporté tel quel).
-- Bug : la comparaison fidélité-vs-aléatoire donnait NaN (index aligné avant `set_index`) → corrigé.
-- Résultats négatifs rapportés : IG moins fidèle que l'aléatoire en compréhensivité ; le fine-tuning **dégrade**
-  PAWS (AUC zero-shot > bi > cross) ; max pooling se dégrade après fine-tuning.
-- Greedy vs Hongrois : affectations différentes dans 50 % des paires mais score quasi identique (Δ moyen 0,002).
-- `label_units` garde l'appariement même sous le seuil (étiqueté « non aligné ») pour l'affichage.
+Pour la significativité, je combine un bootstrap apparié (2 000 tirages) et le test de Williams, en appariant les
+runs seed par seed et en gardant la p-valeur **maximale** sur les trois seeds. TF-IDF cosinus contre Jaccard n'est
+**pas significatif**, et je le rapporte tel quel. La comparaison fidélité-contre-aléatoire donnait d'abord des NaN :
+j'alignais les index avant le `set_index`. Corrigé.
+
+Plusieurs résultats négatifs sont rapportés : le fine-tuning **dégrade** PAWS (AUC zero-shot > bi > cross) et le max
+pooling se dégrade après fine-tuning. Greedy et hongrois donnent des affectations différentes dans 50 % des paires,
+mais un score quasi identique (écart moyen 0,002). Pour l'affichage, `label_units` garde l'appariement même sous le
+seuil, étiqueté « non aligné ».
 
 ## Phase 5 — analyse d'erreurs
 
-- Erreurs du meilleur modèle (cross, seed 42) : 181 STS-B (|err| > 1) + 40 PAWS. Pré-annotation par règles
-  (négation, nombres, entités, antonymes WordNet, longueur, PAWS = inversion de rôles, bruit d'annotation).
-  Colonnes `validated_by_human`, `human_categories`, `human_comment` **vides : à remplir par l'auteur**.
-- Plusieurs affirmations du rapport ont été vérifiées sur les fichiers et corrigées (coefficients Ridge, exemples
-  E1/E3, origine des paraphrases distantes et des entités nommées).
+J'ai pris les erreurs du meilleur modèle (cross-encodeur, seed 42) : 181 paires STS-B avec |erreur| > 1, plus 40
+paires PAWS. La pré-annotation se fait par règles (négation, nombres, entités, antonymes WordNet, longueur,
+inversion de rôles pour PAWS, bruit d'annotation). Les colonnes `validated_by_human`, `human_categories` et
+`human_comment` sont **vides : c'est à moi de les remplir** après relecture. En relisant le rapport, plusieurs
+affirmations ne tenaient pas face aux fichiers et ont été corrigées : les coefficients de la Ridge, les exemples E1
+et E3, l'origine des paraphrases distantes et des entités nommées.
 
 ## Phase 6 — rapport, README, livraison
 
-- Tous les nombres du rapport sont des macros générées (`report/tables/numbers.tex`) ; ceux du README sont
-  générés par `report/fill_readme.py`. Aucun nombre tapé à la main.
-- LaTeX : une ligne de tableau commençant par `[4,5]` après `\` est lue comme argument optionnel (« Illegal unit of
-  measure ») ; `{}` ne suffisait pas → étiquettes en mode math `$[4,5]$`. Débordements corrigés (`\path`, `tabcolsep`).
-- Compilation via l'image Docker `texlive/texlive` (pas de LaTeX local). 9 pages de corps, résumé ≈ 200 mots.
-- `make` n'est pas installé sous Windows : les cibles ont été exécutées avec leurs commandes Python équivalentes.
+Aucun nombre n'est tapé à la main : ceux du rapport sont des macros générées (`report/tables/numbers.tex`), ceux du
+README sont écrits par `report/fill_readme.py`. Côté LaTeX, une ligne de tableau qui commence par `[4,5]` juste
+après `\\` est lue comme un argument optionnel (« Illegal unit of measure »). Préfixer `{}` ne suffisait pas ; les
+étiquettes sont maintenant en mode math, `$[4,5]$`. J'ai aussi corrigé les débordements (`\path`, `tabcolsep`). Le
+rapport est compilé avec l'image Docker `texlive/texlive`, faute de LaTeX installé localement. `make` n'est pas
+installé non plus sous Windows : j'ai lancé directement les commandes Python des cibles.
+
+## Phase 7 — vérification d'Integrated Gradients et réécriture
+
+IG sortait moins compréhensif que l'aléatoire, ce qui m'a fait soupçonner un bug. J'ai vérifié trois points sur le
+vrai cross-encodeur. La baseline est correcte : chaque token non spécial est remplacé par `[PAD]`. Les tokens
+spéciaux (`[CLS]`, `[SEP]`) sont identiques dans l'entrée et la baseline, donc leur attribution est exactement nulle
+et ils ne sont jamais comptés dans les mots. En revanche, la complétude ne tenait pas : avec 32 pas fixes, l'erreur
+`|somme des attributions - (f(x) - f(x'))|` dépassait 5 % de `|f(x) - f(x')|` pour près de la moitié des paires de
+dev testées (`results/ig_completeness.json`). C'était bien un bug d'approximation numérique. Le nombre de pas est
+maintenant adaptatif : on part de 32 et on double, jusqu'à 256, tant que l'erreur dépasse 5 %. Un test unitaire
+vérifie ce comportement.
+
+J'ai relancé `python -m src.explain` puis `src.analysis`. Seules les lignes IG ont bougé, et seulement à la
+deuxième décimale. IG reste moins compréhensif que l'aléatoire, donc le résultat négatif ne venait pas de l'erreur
+d'intégration. La baseline `[PAD]` reste mon principal suspect. Le script de vérification est `src/ig_check.py`.
+
+J'ai ensuite réécrit la prose du README, du rapport et de ce journal, sans toucher aux résultats ni aux tableaux.

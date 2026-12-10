@@ -4,7 +4,7 @@ Sources (all public):
 
 * STS Benchmark (Cer et al., 2017) - Hugging Face mirror ``mteb/stsbenchmark-sts``
   which keeps the official train/dev/test splits *and* the genre column
-  (the original ixa2.si.ehu.eus tarball returns HTTP 403 at the time of writing).
+  (the original ixa2.si.ehu.eus tarball returned HTTP 403 when I tried it).
 * SICK-R (Marelli et al., 2014) - ``mteb/sickr-sts`` (test portion, 9,927 pairs).
 * PAWS-Wiki labeled_final (Zhang et al., 2019) - ``google-research-datasets/paws``.
 * e-SNLI (Camburu et al., 2018) - official CSV with human highlight rationales,

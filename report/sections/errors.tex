@@ -1,24 +1,23 @@
 \section{Error analysis (Q4)}\label{sec:errors}
-\paragraph{Protocol.} We take the best model, the cross-encoder with the deployed seed (42). Every STS-B test pair
-with $|\hat y-y|>1$ counts as an error, which gives \NumErrornStsb{} pairs, i.e.\ \NumErrorstsbErrorRate\% of the
-test set. We add \NumErrornPaws{} PAWS pairs sampled among those classified on the wrong side of 2.5 with an error above 2.5,
-because role inversion never appears among STS-B errors. This gives \NumErrornErrors{} errors in total. Each
-error is pre-annotated by transparent rules along two axes (\texttt{src/errors.py}).
-\emph{Direction}: over- or under-estimation.
-\emph{Phenomenon} (multi-label):
-\textbf{negation}, when the number of negation words differs between the sentences;
-\textbf{numbers/quantities}, when the sets of digits or number words differ;
-\textbf{named entities}, when the spaCy entity sets differ;
-\textbf{antonyms}, when a lemma pair is a WordNet antonym pair \citep{miller1995wordnet};
-\textbf{role inversion}, for PAWS pairs, or nearly identical bags of words with an over-estimated score;
-\textbf{short sentence}, when one sentence has 5 tokens or fewer;
-\textbf{distant paraphrase}, for an under-estimated pair with gold $\ge3$ and content-lemma Jaccard below 0.35;
-and \textbf{annotation noise (suspected)}, when the Ridge, zero-shot and fine-tuned bi-encoder systems all deviate
-from gold by more than 1 in the same direction as the cross-encoder.
-The sheet \texttt{results/error\_annotations.csv} lists every error with its sentences, gold score, prediction,
-automatic categories and the evidence used (e.g.\ ``numbers [] vs [two]''). It also has an empty
-\texttt{validated\_by\_human} column, plus \texttt{human\_categories} and \texttt{human\_comment}, for manual
-review. \textbf{The categories below are therefore automatic pre-annotations, not validated labels.}
+\paragraph{Protocol.} I analysed the best model, the cross-encoder with the seed used in the demo (42). An STS-B test
+pair counts as an error when $|\hat y-y|>1$, which gives \NumErrornStsb{} pairs, or \NumErrorstsbErrorRate\% of
+the test set. Role inversion never shows up among these errors, simply because STS-B contains almost no such
+pairs, so I added \NumErrornPaws{} PAWS pairs: they are sampled among those that fall on the wrong side of 2.5
+with an error above 2.5. That makes \NumErrornErrors{} errors in total. Each one is pre-annotated by simple rules
+(\texttt{src/errors.py}) along two axes. The first is the \emph{direction}, over- or under-estimation. The second is
+the \emph{phenomenon}, and an error can have several. \textbf{Negation} fires when the two sentences have a
+different number of negation words; \textbf{numbers} when their sets of digits or number words differ;
+\textbf{named entities} when their spaCy entity sets differ; \textbf{antonyms} when a pair of lemmas is a WordNet
+antonym pair \citep{miller1995wordnet}. \textbf{Role inversion} covers the PAWS pairs and STS-B pairs with nearly
+identical bags of words and an over-estimated score. A \textbf{short sentence} has five tokens or fewer. A
+\textbf{distant paraphrase} is an under-estimated pair with gold $\ge3$ and a content-lemma Jaccard below 0.35.
+Finally, I flag \textbf{suspected annotation noise} when the Ridge, zero-shot and fine-tuned bi-encoder systems all
+miss the gold score by more than 1, in the same direction as the cross-encoder.
+
+The sheet \path{results/error_annotations.csv} lists every error with both sentences, the gold score, the
+prediction, the automatic categories and the evidence behind them (e.g.\ ``numbers [] vs [two]''). Its
+\path{validated_by_human}, \path{human_categories} and \path{human_comment} columns are empty, waiting for
+a manual review. \textbf{Everything below rests on automatic pre-annotations, not on validated labels.}
 
 \input{tables/errors}
 \begin{figure}[t]\centering
@@ -27,70 +26,67 @@ review. \textbf{The categories below are therefore automatic pre-annotations, no
 \label{fig:errors}
 \end{figure}
 
-\paragraph{Statistics.} Table~\ref{tab:errors} and Fig.~\ref{fig:errors} give the counts. Among the STS-B
-errors, \NumErrorstsbOver{} are over-estimations and \NumErrorstsbUnder{} under-estimations, consistent with the
-regression to the mean of Table~\ref{tab:bins}. Errors are very unevenly spread across genres:
-\NumErrorrateForums\% of forum pairs are errors, against \NumErrorrateNews\% for news and
-\NumErrorrateCaptions\% for captions. \NumErrormultiLabelShare\% of the errors receive more than one label, and
-the category profile reflects this genre effect:
-\begin{itemize}
-\item \textbf{Role inversion} (PAWS) is by far the most severe category. All PAWS errors are over-estimations by
-close to 5 points (mean $|$err$|$ in Table~\ref{tab:errors}). The model gives the same score to ``A built by X,
-designed by Y'' and ``A designed by X, built by Y'' (E8).
-\item \textbf{Named entities} are frequent, but mostly as a side effect. They co-occur with role inversion in
-PAWS, and in STS-B they come mostly from news, where the two headlines often name different actors of the same
-event.
-\item \textbf{Distant paraphrases} are by definition under-estimations. They come mostly from forums
-(E1, E2), where two sentences with almost no shared content word can express the same opinion.
-\item \textbf{Suspected annotation noise} is the largest STS-B category (\NumErrornoiseAny{} pairs, of which
-\NumErrornoiseOnly{} have no other label). It is not \emph{evidence} of noise. When all four systems disagree
-with the gold score in the same way, either the gold is debatable (E7) or the phenomenon is beyond every model
-we trained (E1, E6). Human review is needed to separate the two cases.
-\item \textbf{Negation, numbers and antonyms} are rarer than expected. The cross-encoder handles clear-cut cases
-well; the demo examples ``are/are not playing'' and ``Three/Thirty people'' are scored \NumExNegationCross{} and \NumExNumbersCross{}
-against \NumExNegationBi{} and \NumExNumbersBi{} for the bi-encoder (\texttt{results/explain\_examples.json}). The remaining errors are mostly
-\emph{over-penalisations}, as with man/woman in E3.
-\end{itemize}
+\paragraph{Statistics.} Table~\ref{tab:errors} and Fig.~\ref{fig:errors} give the counts. Of the STS-B errors,
+\NumErrorstsbOver{} are over-estimations and \NumErrorstsbUnder{} under-estimations, which fits the regression to
+the mean seen in Table~\ref{tab:bins}. The genres are very unequal: \NumErrorrateForums\% of forum pairs are
+errors, against \NumErrorrateNews\% for news and \NumErrorrateCaptions\% for captions. \NumErrormultiLabelShare\% of
+the errors carry more than one label, and the category profile mostly mirrors this genre effect.
+
+\textbf{Role inversion} is by far the most severe category. Every PAWS error is an over-estimation by nearly five
+points (mean $|$err$|$ in Table~\ref{tab:errors}): the model scores ``A built by X, designed by Y'' and ``A
+designed by X, built by Y'' as the same sentence (E8). \textbf{Named entities} are frequent, but mostly as a side
+effect. In PAWS they come with the role swaps, and in STS-B they come mostly from news, where two headlines about
+the same event often name different actors. \textbf{Distant paraphrases} are under-estimations by definition, and
+most of them come from forums (E1, E2), where two sentences can express the same opinion with almost no content
+word in common.
+
+\textbf{Suspected annotation noise} is the largest STS-B category (\NumErrornoiseAny{} pairs, \NumErrornoiseOnly{}
+of them with no other label). I want to be careful with this one, because it is not \emph{evidence} of noise. When
+all four systems disagree with the gold in the same way, either the gold is debatable (E7) or the phenomenon is out
+of reach for every model I trained (E1, E6). Only a human reading can tell the two apart.
+
+I expected \textbf{negation, numbers and antonyms} to dominate, and they turned out to be rare. The cross-encoder
+handles the clear-cut cases: the demo pairs ``are / are not playing'' and ``Three / Thirty people'' get
+\NumExNegationCross{} and \NumExNumbersCross{}, against \NumExNegationBi{} and \NumExNumbersBi{} from the bi-encoder
+(\texttt{results/explain\_examples.json}). The errors left in these categories are mostly
+\emph{over-penalisations}, like man/woman in E3.
 
 \input{tables/error_examples}
 \paragraph{Commented examples} (Table~\ref{tab:examples}).
-\textbf{E1} (forums, under-estimated): ``a matter of taste'' versus ``a matter of preference'' is an equivalence
-that rests on a single synonym and two discourse adverbs (\emph{also}, \emph{definitely just}). Even after
-fine-tuning, the MiniLM alignment leaves \emph{taste} and \emph{preference} \emph{unaligned} (cosine below the 0.45
-threshold), and the adverbs have no counterpart. The explanation thus pinpoints the missing lexical knowledge. Every
-other system under-estimates it too.
-\textbf{E2} (forums): ``I'm going to be blunt, here: You don't.'' adds a full clause with a negation. The gold of
-4.0 rewards the shared speech act (\emph{direct}$\approx$\emph{blunt}); the model penalises the extra content.
-Both readings are defensible, so this is an annotation-guideline ambiguity rather than a clear model error.
-\textbf{E3} (captions): man/woman is the only difference, and the alignment shows exactly that: every word is
-aligned except \emph{man}/\emph{woman}, which are left unaligned. The annotators judged it ``roughly equivalent,
-some important information differs'', while the model is harsher. WordNet flags it as an antonym pair, but gender
-words are not antonyms in the STS sense. This rule should be refined.
-\textbf{E4} (captions, over-estimated): ``opens a window'' versus ``is looking out a window''. Subject and object
-match, the predicate differs. The model, like every other system, gives too much weight to the shared arguments.
-\textbf{E5} (captions): the gold treats \emph{love seat} and \emph{couch} as near-synonyms and the extra ``with
-purse at one end'' as a detail. The model under-estimates it. The rule-based label (\emph{numbers}, because of
-``one'') is \emph{wrong}: \emph{one} is a determiner here. This shows why a human must validate the sheet.
-\textbf{E6} (news): ``police kill 5 Taliban'' versus ``5 Taliban, 5 Afghan police killed''. The second sentence
-reverses part of the agent/patient structure and adds victims. The model sees the same event (4.3), while the
-annotators saw a different event report (2.2). This is a role/number phenomenon that our rules missed: they only
-labelled it as suspected noise.
-\textbf{E7} (captions): ``viewed from a passenger vehicle'' versus ``shot from a car''. This is close to a
-paraphrase, and a gold score of 2.2 looks too low. We consider it a likely annotation error.
-\textbf{E8} (PAWS): the swapped roles of James Paine and William Booth get 4.9. All words align perfectly
-(Fig.~\ref{fig:align} shows a similar case), so an alignment-based explanation shows ``everything matches'' and
+\textbf{E1} (forums, under-estimated) compares ``a matter of taste'' with ``a matter of preference''. The
+equivalence rests on one synonym and two discourse adverbs (\emph{also}, \emph{definitely just}). Even after
+fine-tuning, the MiniLM alignment leaves \emph{taste} and \emph{preference} unaligned (cosine below 0.45), and the
+adverbs have no counterpart, so the explanation points straight at the missing lexical knowledge. Every other
+system under-estimates this pair too.
+In \textbf{E2} (forums), ``I'm going to be blunt, here: You don't.'' adds a whole clause with a negation. The gold
+of 4.0 rewards the shared speech act (\emph{direct}$\approx$\emph{blunt}) while the model penalises the extra
+content. I find both readings defensible, so I see this as an ambiguity in the annotation guidelines more than a
+model error.
+\textbf{E3} (captions) differs only by man/woman, and the alignment shows exactly that: every word is aligned except
+\emph{man} and \emph{woman}. The annotators chose ``roughly equivalent, some important information differs''; the
+model is harsher. WordNet lists the pair as antonyms, but gender words are not antonyms in the STS sense, so this
+rule needs refining.
+\textbf{E4} (captions, over-estimated): ``opens a window'' against ``is looking out a window''. Subject and object
+match, the predicate does not, and the model, like every other system, gives the shared arguments too much weight.
+In \textbf{E5} (captions) the gold treats \emph{love seat} and \emph{couch} as near-synonyms and the extra ``with
+purse at one end'' as a detail; the model under-estimates it. Here the rule-based label is plainly \emph{wrong}: it
+says \emph{numbers} because of ``one'', which is a determiner. This is the kind of mistake that makes the human
+review necessary.
+\textbf{E6} (news): ``police kill 5 Taliban'' against ``5 Taliban, 5 Afghan police killed''. The second sentence
+partly reverses who killed whom and adds victims. The model sees one event (4.3), the annotators saw two different
+reports (2.2). My rules missed this role and number phenomenon and only flagged the pair as suspected noise.
+\textbf{E7} (captions): ``viewed from a passenger vehicle'' against ``shot from a car'' is close to a paraphrase,
+and a gold of 2.2 looks too low to me. I count it as a likely annotation error.
+\textbf{E8} (PAWS) swaps the roles of James Paine and William Booth and still gets 4.9. Every word aligns perfectly
+(Fig.~\ref{fig:align} shows a similar pair), so an alignment-based explanation says ``everything matches'' and
 cannot reveal the swap.
 
-\paragraph{Improvement paths.}
-\begin{enumerate}
-\item \textbf{Structure-aware training data.} Adding PAWS-style swapped pairs, or synthetic negation and
-number edits, with low target scores would teach the model that word order and roles matter. A first test is to
-fine-tune on STS-B + PAWS-train and check that STS-B does not degrade.
-\item \textbf{Role-aware explanation.} Align (predicate, argument) triples from a dependency parse instead of
-words, so that ``X built, Y designed'' versus ``Y built, X designed'' shows up as two crossed alignments.
-\item \textbf{Calibration per genre.} The bias pattern of Table~\ref{tab:bins} and the forum error rate suggest a
-monotone post-hoc calibration (isotonic regression on dev), possibly conditioned on genre.
-\item \textbf{More data for the cross-encoder.} The data-size curve (Fig.~\ref{fig:datasize}) has not flattened.
-\item \textbf{Noise handling.} Use the human-validated sheet to estimate the share of noisy gold scores and
-report a ``clean'' test score next to the official one.
-\end{enumerate}
+\paragraph{Improvement paths.} The clearest fix is in the training data. Adding PAWS-style swapped pairs, or
+synthetic negation and number edits, with low target scores should teach the model that order and roles matter; a
+first experiment would fine-tune on STS-B plus PAWS-train and check that STS-B does not suffer. On the explanation
+side, aligning (predicate, argument) triples from a dependency parse instead of single words would make ``X built,
+Y designed'' versus ``Y built, X designed'' appear as two crossed alignments. The bias pattern of
+Table~\ref{tab:bins} and the forum error rate suggest a monotone post-hoc calibration, for instance isotonic
+regression on dev, possibly per genre. The data-size curve (Fig.~\ref{fig:datasize}) has not flattened, so the
+cross-encoder would likely benefit from more data. Once the sheet is validated, I could also estimate the share of
+noisy gold scores and report a ``clean'' test score next to the official one.
