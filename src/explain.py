@@ -1,6 +1,6 @@
 """Explanations of STS scores and their automatic evaluation.
 
-Three families of explanations are implemented:
+Three kinds of explanation:
 
 * **Alignment** (bi-encoder): cosine matrix between contextual word
   embeddings, one-to-one alignment (greedy or Hungarian), then each word is
@@ -340,17 +340,26 @@ def _to_words(values: np.ndarray, mapping: list, n1: int, n2: int, agg: str = "s
 
 
 def integrated_gradients(
-    model: CrossEncoder, w1: Sequence[str], w2: Sequence[str], steps: int = 32
+    model: CrossEncoder,
+    w1: Sequence[str],
+    w2: Sequence[str],
+    steps: int = 32,
+    max_steps: int = 256,
+    rel_tol: float = 0.05,
 ) -> tuple[np.ndarray, np.ndarray, float]:
     """Integrated Gradients (Sundararajan et al., 2017) on input embeddings.
 
     The baseline replaces every non-special token embedding with the [PAD]
-    embedding; special tokens ([CLS]/[SEP]) are kept. The target is the
-    regression logit; attributions are summed over the embedding dimension and
-    over the sub-words of each word.
+    embedding; [CLS]/[SEP] are identical in input and baseline, so their
+    attribution is exactly zero. The target is the regression logit.
+    Attributions are summed over the embedding dimension and over the
+    sub-words of each word.
+
+    ``steps`` is doubled (up to ``max_steps``) until the completeness error
+    ``|sum(attr) - (f(x) - f(x'))|`` is below ``rel_tol * |f(x) - f(x')|``.
 
     Returns:
-        ``(attr_words1, attr_words2, convergence_delta)``.
+        ``(attr_words1, attr_words2, convergence_delta)`` (absolute delta, logit units).
     """
     from captum.attr import IntegratedGradients
 
@@ -371,7 +380,18 @@ def integrated_gradients(
         return model.logits_from_embeds(e, mask, t)[0]
 
     ig = IntegratedGradients(f)
-    attr, delta = ig.attribute(x, baselines=b, n_steps=steps, internal_batch_size=steps, return_convergence_delta=True)
+    with torch.no_grad():
+        gap = abs(float(f(x)[0] - f(b)[0]))
+    n = steps
+    while True:
+        # Riemann approximation of the path integral: with too few steps the
+        # attributions do not sum to f(x) - f(x') (seen with 32 steps on real pairs).
+        attr, delta = ig.attribute(
+            x, baselines=b, n_steps=n, internal_batch_size=min(n, 32), return_convergence_delta=True
+        )
+        if abs(delta.item()) <= rel_tol * max(gap, 1e-6) or n >= max_steps:
+            break
+        n *= 2
     tok = attr.sum(-1)[0].detach().float().cpu().numpy()
     a1, a2 = _to_words(tok, mapping, len(w1), len(w2), "sum")
     return a1, a2, float(delta.abs().item())

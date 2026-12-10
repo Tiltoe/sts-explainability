@@ -2,6 +2,7 @@
 
 import numpy as np
 import pytest
+import torch
 
 from src.explain import (
     align_pair,
@@ -99,3 +100,21 @@ def test_integrated_gradients_completeness(tiny_cross) -> None:  # noqa: ANN001
     a1, a2, delta = integrated_gradients(tiny_cross, ["a", "man", "plays"], ["a", "dog", "runs"], steps=64)
     assert a1.shape == (3,) and a2.shape == (3,)
     assert delta < 0.05  # IG axiom: sum of attributions ~ f(x) - f(baseline)
+
+
+def test_integrated_gradients_adaptive_steps(tiny_cross) -> None:  # noqa: ANN001
+    # Starting from 2 steps, the step count must grow until completeness holds.
+    _, _, delta = integrated_gradients(
+        tiny_cross, ["a", "man", "plays"], ["a", "dog", "runs"], steps=2, max_steps=512, rel_tol=0.01
+    )
+    with torch.no_grad():
+        enc = tiny_cross.tokenize(["a man plays"], ["a dog runs"])
+        ids = enc["input_ids"]
+        special = torch.isin(ids, torch.tensor(tiny_cross.tokenizer.all_special_ids))
+        base = torch.where(special, ids, torch.full_like(ids, tiny_cross.tokenizer.pad_token_id))
+        emb = tiny_cross.backbone.get_input_embeddings()
+        gap = abs(
+            float(tiny_cross.logits_from_embeds(emb(ids), enc["attention_mask"])[0])
+            - float(tiny_cross.logits_from_embeds(emb(base), enc["attention_mask"])[0])
+        )
+    assert delta <= 0.01 * gap + 1e-6

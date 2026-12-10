@@ -1,0 +1,12 @@
+{
+  "n_pairs": 50,
+  "fixed_32_median_rel_err": 0.04724636702277871,
+  "fixed_32_max_rel_err": 1.9451873799601547,
+  "fixed_32_share_above_5pct": 0.48,
+  "fixed_64_median_rel_err": 0.0029438341276746462,
+  "fixed_64_max_rel_err": 0.13690935055812833,
+  "fixed_64_share_above_5pct": 0.06,
+  "adaptive_median_rel_err": 0.014451722583190652,
+  "adaptive_max_rel_err": 0.047949075911451845,
+  "adaptive_share_above_5pct": 0.0
+}

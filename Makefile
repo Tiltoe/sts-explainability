@@ -23,6 +23,7 @@ eval:             ## recompute every results table from saved predictions (CPU, 
 
 explain:          ## explanation experiments (needs checkpoints)
 	$(PY) -m src.explain
+	$(PY) -m src.ig_check
 
 analysis: eval    ## error analysis + figures
 	$(PY) -m src.errors
