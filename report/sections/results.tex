@@ -1,10 +1,9 @@
 \section{Experimental setup}
-\textbf{Data.} STS-B official splits: \NumNtrain{} / \NumNdev{} / \NumNtest{} pairs from news, captions and forums. I
-used the \path{mteb/stsbenchmark-sts} mirror because it keeps the genre labels. Out of domain, I used SICK-R
+\textbf{Data.} STS-B official splits: \NumNtrain{} / \NumNdev{} / \NumNtest{} pairs from news, captions and forums. The experiments use the \path{mteb/stsbenchmark-sts} mirror because it keeps the genre labels. Out-of-domain tests use SICK-R
 (9,927 pairs, 1--5 mapped to 0--5) and a label-balanced sample of 2,000 PAWS-Wiki test pairs. Plausibility of
 the explanations is measured on 500 e-SNLI test pairs.
 \textbf{Hyper-parameters} were tuned on dev with seed 42 (Table~\ref{tab:hp} in the appendix). For the
-bi-encoder I tried learning rates $\{1,2,5\}\times10^{-5}$, 2 or 4 epochs and batches of 16 or 32 (\NumHpbin{}
+bi-encoder the grid includes learning rates $\{1,2,5\}\times10^{-5}$, 2 or 4 epochs and batches of 16 or 32 (\NumHpbin{}
 runs); for the cross-encoder $\{1,3,5\}\times10^{-5}$, 2 or 3 epochs and batches of 16 (\NumHpcrossn{} runs). Both
 ended up with \NumHpbilr, \NumHpbiep{} epochs and batch size \NumHpbibs. The grid is flat: only \NumHpbirange{}
 (bi) and \NumHpcrossrange{} (cross) Spearman points separate the best and worst configurations. All fine-tuning
@@ -48,9 +47,9 @@ Each ablation changes one variable and is reported on dev over three seeds.
 \textbf{Pooling and fine-tuning} (Table~\ref{tab:pooling}). Mean pooling wins with and without fine-tuning.
 Fine-tuning helps mean pooling (\NumPoolmeanzs$\to$\NumPoolmeanft) and CLS pooling even more
 (\NumPoolclszs$\to$\NumPoolclsft). With max pooling, fine-tuning \emph{hurts} (\NumPoolmaxzs$\to$\NumPoolmaxft),
-and the seeds disagree the most. I did not expect this. My guess is that the cosine of max-pooled vectors depends on
+and the seeds disagree the most. One possible explanation is that the cosine of max-pooled vectors depends on
 a few extreme dimensions, so the gradient of the cosine loss flows through few tokens and drags the encoder away
-from the mean-pooled geometry it was pre-trained for; I have not tested this.
+from the mean-pooled geometry it was pre-trained for; this hypothesis remains untested.
 
 \begin{figure}[t]\centering
 \includegraphics[width=.48\linewidth]{figures/data_size.pdf}\hfill
@@ -82,9 +81,9 @@ word-matching score (as in BERTScore) is almost as good as the pooled sentence c
 about two points (\NumLevelOneRho), and the chunk level is clearly worse (\NumLevelThreeRho): averaging word vectors
 inside a chunk blurs them, and chunks without a match are penalised heavily. On dev, \NumAlignHungarianAligned\% of
 words are aligned, \NumAlignHungarianPartial\% partially aligned and \NumAlignHungarianUnaligned\% unaligned with
-the thresholds I fixed in advance (0.70/0.45), which are therefore strict.
+the fixed thresholds (0.70/0.45), which are therefore strict.
 
-\textbf{Greedy vs.\ Hungarian (ablation 4).} I expected the optimal assignment to help, and it did not. The two
+\textbf{Greedy vs.\ Hungarian (ablation 4).} The optimal assignment did not improve the results. The two
 aligners disagree on the assignment in \NumAlignmentsharePairsWhereAlignmentsDiffer\% of the 500 dev pairs, yet the
 mean matched similarity differs by only \NumAlignAssignDiff{} cosine, the label proportions are identical to the
 percent, and both give the same correlation with gold and the same e-SNLI plausibility (AUPRC
@@ -104,15 +103,14 @@ score less than deleting those that match, so the score depends more on what the
 separates them.
 
 The weakest method is \emph{Integrated Gradients}, which is \emph{less} comprehensive than random
-(\NumVsrCeIgCompDiff{} [\NumVsrCeIgCompLo, \NumVsrCeIgCompHi]). A result this bad made me suspect a bug, so I
-checked the implementation\label{sec:igfix}. The baseline and the handling of special tokens were correct, but 32
+(\NumVsrCeIgCompDiff{} [\NumVsrCeIgCompLo, \NumVsrCeIgCompHi]). This result prompted a check of the implementation\label{sec:igfix}. The baseline and the handling of special tokens were correct, but 32
 integration steps were not enough. On \NumIgcN{} dev pairs, the completeness error
 $|\sum_i a_i-(f(x)-f(x'))|$ exceeded 5\% of $|f(x)-f(x')|$ for \NumIgcFixedThreeTwoAbove\% of pairs, and reached
 \NumIgcFixedThreeTwoMax\% at worst. With the adaptive schedule of Section~\ref{sec:explanations} the worst case is \NumIgcAdaptiveMax\%
 (median \NumIgcAdaptiveMedian\%), and all IG numbers in this report use it. Fixing this moved the IG rows only in
 the second decimal and did not change the conclusion, so the poor result is not a numerical artefact. On the demo
 examples IG does put the decisive word first (\emph{not}, \emph{Three}), but it also gives a visible share of its
-mass to the final period. My hypothesis is that \texttt{[PAD]} is far from any real sentence, and that pushing a
+mass to the final period. One possible explanation is that \texttt{[PAD]} is far from any real sentence, and that pushing a
 word's embedding towards \texttt{[PAD]} is a different intervention from deleting the word; trying other baselines
 (\texttt{[MASK]}, blurred embeddings) is left for future work. \emph{Attention} (last layer) is not more
 comprehensive than random (the CI includes 0) but has better sufficiency (\NumVsrCeAttentionLastSuffDiff), and

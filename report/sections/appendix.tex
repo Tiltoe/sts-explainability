@@ -17,6 +17,9 @@ Step & Command \\
 \midrule
 Data & \texttt{python data/scripts/download.py \&\& python -m src.preprocessing} \\
 Training (GPU) & \texttt{python -m src.training all} \\
+Clean-split retraining (GPU) & \texttt{python -m src.clean\_retrain} \\
+Clean lexical baselines & \texttt{python -m src.clean\_retrain --lexical-only} \\
+Clean-split table & \texttt{python report/clean\_results.py} \\
 Explanations (GPU/CPU) & \texttt{python -m src.explain} \\
 IG completeness check & \texttt{python -m src.ig\_check} \\
 All tables, numbers in text (CPU) & \texttt{python -m src.analysis} \\
@@ -26,11 +29,9 @@ Tests & \texttt{python -m pytest tests} \\
 \bottomrule
 \end{tabular}}
 
-\medskip\noindent Every number in the text is a macro defined in \texttt{report/tables/numbers.tex}, which is
-generated from \texttt{results/}. Seeds: 13, 42, 1234 (fine-tuning), 42 (sampling).
+\medskip\noindent Original numerical tables and most original text values are generated from
+\texttt{results/} into \texttt{report/tables/numbers.tex}. The clean-split comparison is generated separately.
+Seeds: 13, 42, 1234 (fine-tuning), 42 (sampling). Use a separate checkout for rerunning the original experiments.
 
 \section{AI assistance}
-I built this project with Claude Code (Anthropic's coding agent), starting from the assignment brief. It wrote most
-of the code and the tests, ran the experiments, produced the figures and drafted this report, whose text was later
-rewritten in a more personal style. Its log of decisions and bugs is \texttt{NOTES.md}. I am responsible for
-checking the result. The error categories are automatic pre-annotations that I still have to validate by hand.
+Claude Code generated most of the original implementation, tests, experiments, figures and draft from the assignment brief. The later ChatGPT-assisted revision carried out the clean-split training, technical audit and report updates. \texttt{NOTES.md} records the original development decisions. No human error review or unverified personal contribution is claimed. The student is responsible for understanding and checking the work.

@@ -1,8 +1,8 @@
 \section{Error analysis (Q4)}\label{sec:errors}
-\paragraph{Protocol.} I analysed the best model, the cross-encoder with the seed used in the demo (42). An STS-B test
+\paragraph{Protocol.} The original error analysis uses the cross-encoder with seed 42. An STS-B test
 pair counts as an error when $|\hat y-y|>1$, which gives \NumErrornStsb{} pairs, or \NumErrorstsbErrorRate\% of
 the test set. Role inversion never shows up among these errors, simply because STS-B contains almost no such
-pairs, so I added \NumErrornPaws{} PAWS pairs: they are sampled among those that fall on the wrong side of 2.5
+pairs, so the analysis added \NumErrornPaws{} PAWS pairs: they are sampled among those that fall on the wrong side of 2.5
 with an error above 2.5. That makes \NumErrornErrors{} errors in total. Each one is pre-annotated by simple rules
 (\texttt{src/errors.py}) along two axes. The first is the \emph{direction}, over- or under-estimation. The second is
 the \emph{phenomenon}, and an error can have several. \textbf{Negation} fires when the two sentences have a
@@ -11,7 +11,7 @@ different number of negation words; \textbf{numbers} when their sets of digits o
 antonym pair \citep{miller1995wordnet}. \textbf{Role inversion} covers the PAWS pairs and STS-B pairs with nearly
 identical bags of words and an over-estimated score. A \textbf{short sentence} has five tokens or fewer. A
 \textbf{distant paraphrase} is an under-estimated pair with gold $\ge3$ and a content-lemma Jaccard below 0.35.
-Finally, I flag \textbf{suspected annotation noise} when the Ridge, zero-shot and fine-tuned bi-encoder systems all
+Finally, the rules flag \textbf{suspected annotation noise} when the Ridge, zero-shot and fine-tuned bi-encoder systems all
 miss the gold score by more than 1, in the same direction as the cross-encoder.
 
 The sheet \path{results/error_annotations.csv} lists every error with both sentences, the gold score, the
@@ -41,11 +41,11 @@ most of them come from forums (E1, E2), where two sentences can express the same
 word in common.
 
 \textbf{Suspected annotation noise} is the largest STS-B category (\NumErrornoiseAny{} pairs, \NumErrornoiseOnly{}
-of them with no other label). I want to be careful with this one, because it is not \emph{evidence} of noise. When
+of them with no other label). This category is not \emph{evidence} of noise. When
 all four systems disagree with the gold in the same way, either the gold is debatable (E7) or the phenomenon is out
-of reach for every model I trained (E1, E6). Only a human reading can tell the two apart.
+of reach for the tested models (E1, E6). Only a human reading can tell the two apart.
 
-I expected \textbf{negation, numbers and antonyms} to dominate, and they turned out to be rare. The cross-encoder
+\textbf{Negation, numbers and antonyms} are rare in the selected errors. The cross-encoder
 handles the clear-cut cases: the demo pairs ``are / are not playing'' and ``Three / Thirty people'' get
 \NumExNegationCross{} and \NumExNumbersCross{}, against \NumExNegationBi{} and \NumExNumbersBi{} from the bi-encoder
 (\texttt{results/explain\_examples.json}). The errors left in these categories are mostly
@@ -60,8 +60,7 @@ adverbs have no counterpart, so the explanation points straight at the missing l
 system under-estimates this pair too.
 In \textbf{E2} (forums), ``I'm going to be blunt, here: You don't.'' adds a whole clause with a negation. The gold
 of 4.0 rewards the shared speech act (\emph{direct}$\approx$\emph{blunt}) while the model penalises the extra
-content. I find both readings defensible, so I see this as an ambiguity in the annotation guidelines more than a
-model error.
+content. Both readings may be defensible; this is a possible annotation ambiguity, not a confirmed model error.
 \textbf{E3} (captions) differs only by man/woman, and the alignment shows exactly that: every word is aligned except
 \emph{man} and \emph{woman}. The annotators chose ``roughly equivalent, some important information differs''; the
 model is harsher. WordNet lists the pair as antonyms, but gender words are not antonyms in the STS sense, so this
@@ -74,9 +73,9 @@ says \emph{numbers} because of ``one'', which is a determiner. This is the kind 
 review necessary.
 \textbf{E6} (news): ``police kill 5 Taliban'' against ``5 Taliban, 5 Afghan police killed''. The second sentence
 partly reverses who killed whom and adds victims. The model sees one event (4.3), the annotators saw two different
-reports (2.2). My rules missed this role and number phenomenon and only flagged the pair as suspected noise.
+reports (2.2). The automatic rules missed this role and number phenomenon and only flagged the pair as suspected noise.
 \textbf{E7} (captions): ``viewed from a passenger vehicle'' against ``shot from a car'' is close to a paraphrase,
-and a gold of 2.2 looks too low to me. I count it as a likely annotation error.
+and the gold score of 2.2 is worth manual review. It is not a confirmed annotation error.
 \textbf{E8} (PAWS) swaps the roles of James Paine and William Booth and still gets 4.9. Every word aligns perfectly
 (Fig.~\ref{fig:align} shows a similar pair), so an alignment-based explanation says ``everything matches'' and
 cannot reveal the swap.
@@ -88,5 +87,5 @@ side, aligning (predicate, argument) triples from a dependency parse instead of 
 Y designed'' versus ``Y built, X designed'' appear as two crossed alignments. The bias pattern of
 Table~\ref{tab:bins} and the forum error rate suggest a monotone post-hoc calibration, for instance isotonic
 regression on dev, possibly per genre. The data-size curve (Fig.~\ref{fig:datasize}) has not flattened, so the
-cross-encoder would likely benefit from more data. Once the sheet is validated, I could also estimate the share of
+cross-encoder would likely benefit from more data. Once the sheet is validated, a future analysis could estimate the share of
 noisy gold scores and report a ``clean'' test score next to the official one.

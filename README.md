@@ -154,9 +154,9 @@ The most obvious gap is word order. Every model fails on PAWS (the best AUC is 6
 
 Forum sentences cause a disproportionate share of the errors. More in-genre data, or domain-adaptive pre-training on forum text, would be the next thing to try there.
 
-On the explanation side: Integrated Gradients is less comprehensive than a random ranking (-0.11, CI [-0.18, -0.03]). The baseline is my main suspect; I only tried [PAD], and [MASK] or a blurred embedding would be cheap to test. I also cannot explain why max pooling gets worse with fine-tuning (82.6 → 77.1 dev ρ).
+In the original explanation experiment, Integrated Gradients is less comprehensive than a random ranking (-0.11, CI [-0.18, -0.03]). The [PAD] baseline is one possible explanation; [MASK] or a blurred embedding could be tested next. The drop in max-pooling performance after fine-tuning (82.6 → 77.1 dev ρ) also remains unexplained.
 
-The error categories and the alignment labels have not been checked by a person yet; `results/error_annotations.csv` is ready for that review. Larger encoders (DeBERTa-v3-base) and distilling the cross-encoder into the bi-encoder are the last items on my list.
+The error categories and the alignment labels have not been checked by a person yet; `results/error_annotations.csv` is ready for that review. Larger encoders and distillation are possible later experiments.
 <!-- FUTURE:END -->
 
 </details>

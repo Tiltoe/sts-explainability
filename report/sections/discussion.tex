@@ -10,7 +10,7 @@ score directly, is the most faithful option for both architectures, and stays af
 \paragraph{Limitations.} Plausibility is measured against e-SNLI rationales, which explain \emph{entailment}
 labels and not graded similarity, so it is only a proxy. The faithfulness metrics delete words, which favours
 occlusion by construction and produces ungrammatical, out-of-distribution inputs; a ROAR-style evaluation that
-retrains on masked inputs would be more neutral. I tried a single IG baseline (\texttt{[PAD]}). The alignment
+retrains on masked inputs would be more neutral. The experiments used a single IG baseline (\texttt{[PAD]}). The alignment
 thresholds (0.70/0.45) were fixed in advance rather than tuned, and they leave about half of the words unaligned,
 which is strict. Hyper-parameters were tuned with one seed on a small grid. Three seeds are useful but do not
 fully characterize training variability. The
@@ -36,5 +36,5 @@ it, the bi-encoder is better. All models struggle on PAWS role swaps. MiniLM fin
 the explanation side, word alignment gives an intuitive picture of what agrees and what differs at almost no cost,
 the Hungarian algorithm brings nothing over greedy matching, occlusion is the most faithful attribution, and the
 explanation that looks most human (attention) is among the least faithful. Integrated Gradients stayed below random
-on comprehensiveness even after I fixed its integration error. The code, the per-example predictions, the explanation outputs and the
-pre-annotated error sheet are released, so every number in this report can be recomputed on a CPU.
+on comprehensiveness even after its integration error was corrected. The code, the per-example predictions, the explanation outputs and the
+pre-annotated error sheet are released. The separate clean-split retraining preserves the ranking: the symmetric cross-encoder reaches 88.68 test Spearman and MiniLM 85.87. The scores do not establish human-like understanding or annotation validity.
