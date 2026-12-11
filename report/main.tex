@@ -30,7 +30,7 @@
 \begin{abstract}
 \noindent This project evaluates a Semantic Textual Similarity (STS) system that predicts a 0--5 score and explains it by showing
 which concepts of the two sentences agree and which differ, at word, phrase and sentence level. On the STS
-Benchmark, five models go from lemma Jaccard (test Spearman \NumJaccardtestSpearman) to a fine-tuned
+Benchmark, six systems go from lemma Jaccard (test Spearman \NumJaccardtestSpearman) to a fine-tuned
 DeBERTa-v3-small cross-encoder (\NumCrosstestSpearman{}~$\pm$~\NumCrosstestSpearmanstd{} over three seeds), and
 every step but one is significant. All of them break on PAWS word-order swaps, scoring non-paraphrases at
 \NumTFIDFpawsneg{} or more on average, and MiniLM fine-tuning lowers PAWS ROC-AUC from

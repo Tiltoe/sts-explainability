@@ -23,7 +23,7 @@ MiniLM improves on STS-B after fine-tuning, but its PAWS AUC drops from 62.4 to 
 
 Occlusion is more faithful than random word selection on both reported faithfulness measures. Attention agrees better with e-SNLI highlights but is less faithful. These results do not establish that either method recovers a human explanation of similarity; e-SNLI annotates entailment.
 
-See the [original experiment report](report.pdf) and [revised report sources](report/main.tex) for the methods, ablations and error examples. The PDF is the original experiment snapshot until rebuilt.
+See the [compiled report](report.pdf) and [report sources](report/main.tex) for the methods, ablations, error examples and clean-split experiment. The original PDF remains available in the earlier Git commit.
 
 ## Run locally
 

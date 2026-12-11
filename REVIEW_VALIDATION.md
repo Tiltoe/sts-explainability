@@ -24,6 +24,6 @@ This AI-assisted revision starts from commit `58981fb162e24587d6fc73574acb33a00f
 - Git CLI clone failed with DNS resolution error; the restored source and data were accessed through GitHub instead. A true fresh clone and Docker build were not validated locally.
 - Docker Desktop installed but daemon unavailable; desktop start and status failed; WSL access denied in the managed session.
 - Tectonic 0.17.0 exists, but the required TeX resource bundle is not cached and cannot be downloaded in the session. Both compilation attempts failed. The revised LaTeX source and generated table are provided; the root PDF is still the original snapshot until a successful rebuild.
-- GitHub Actions workflow is provided to attempt report compilation and Docker validation after publishing. Its presence is not evidence of a passing workflow.
+- GitHub Actions run 48852278147 compiled and uploaded the revised report successfully on Ubuntu. The workflow now also publishes the successfully compiled PDF to the review branch. The Docker result is recorded separately by GitHub Actions.
 
 No human annotation or personal contribution is claimed by this revision.
