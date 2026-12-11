@@ -15,7 +15,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from src.explain import align_pair, integrated_gradients
-from src.inference import MAX_CHARS, Predictor, find_checkpoint, validate_pair
+from src.inference import CKPT, MAX_CHARS, Predictor, find_checkpoint, validate_pair
 
 MAX_ROWS = 500
 EXAMPLES = {
@@ -48,6 +48,8 @@ def available_models() -> list[str]:
     """Models whose artefacts are present."""
     names = []
     for n in Predictor.NAMES:
+        if n == "TF-IDF + Ridge" and not (CKPT / "tfidf_ridge.pkl").is_file():
+            continue
         if "fine-tuned" in n and find_checkpoint("bi") is None:
             continue
         if "cross" in n and find_checkpoint("cross") is None:
@@ -182,7 +184,8 @@ with tab_pair:
             st.subheader("Word-level alignment")
             st.caption(
                 f"Computed with the {aligner_name} bi-encoder in {1000 * (time.perf_counter() - t0):.0f} ms. "
-                "Green = agrees, red = matched but differs, grey = no counterpart."
+                "Green = high similarity, red = moderate similarity, grey = unaligned. "
+                "These are alignment scores, not causal contributions to the selected predictor."
             )
             st.markdown(highlight(exp.words1, exp.labels1, exp.sims1), unsafe_allow_html=True)
             st.markdown(highlight(exp.words2, exp.labels2, exp.sims2), unsafe_allow_html=True)

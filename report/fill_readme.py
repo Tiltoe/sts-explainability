@@ -107,7 +107,7 @@ def future() -> str:
                    f"{ig.comprehensiveness_hi:+.2f}]). The baseline is my main suspect")
     return "\n\n".join([
         f"The most obvious gap is word order. Every model fails on PAWS (the best AUC is "
-        f"{main.paws_auc.max():.1f}), and fine-tuning on STS-B makes it worse. I would first add PAWS-style swapped "
+        f"{main.paws_auc.max():.1f}), and MiniLM fine-tuning lowers PAWS AUC. A next experiment would add PAWS-style swapped "
         "pairs with low target scores to the training data and check that STS-B does not drop.",
         "Forum sentences cause a disproportionate share of the errors. More in-genre data, or domain-adaptive "
         "pre-training on forum text, would be the next thing to try there.",

@@ -62,7 +62,7 @@ $\hat y=\mathrm{clip}(5\cos(u,v),0,5)$.
 \citep{reimers2019sbert}.
 \textbf{(5) Cross-encoder}: \texttt{deberta-v3-small} reads \texttt{[CLS]}~$s_1$~\texttt{[SEP]}~$s_2$. A linear head
 on the \texttt{[CLS]} state gives a logit $z$, the score is $\hat y=5\sigma(z)$, and training uses binary
-cross-entropy against the soft target $y/5$. I wrote the training loop for models 4 and 5 myself in PyTorch:
+cross-entropy against the soft target $y/5$. The project uses a custom PyTorch training loop for models 4 and 5, generated with Claude Code:
 AdamW (weight decay 0.01, none on biases and LayerNorm), linear warm-up over 10\% of the steps followed by linear
 decay, gradient clipping at 1, bf16 autocast and a seeded data order. I keep the last epoch and treat the number
 of epochs as a hyper-parameter, rather than early-stopping on dev.
@@ -99,7 +99,7 @@ the sentence length. e-SNLI highlights mark what decides an NLI label, not an ST
 best. I report entailment, neutral and contradiction separately.
 
 \subsection{Evaluation protocol}
-Every choice is made on STS-B dev, and test is predicted once, by the final runs. Neural configurations are
+Hyperparameters are selected on STS-B dev; test predictions are stored for the baselines and final runs. The pretrained MiniLM may have encountered benchmark examples during earlier training; the local split protocol cannot rule this out. Neural configurations are
 trained with seeds 13, 42 and 1234, and I report mean $\pm$ standard deviation. For significance on test I use a
 paired bootstrap (2,000 resamples) of the Spearman difference with a 95\% percentile interval, and the Williams
 $t$-test for dependent correlations (on Pearson, and on Spearman through ranks). Runs are compared seed by seed,

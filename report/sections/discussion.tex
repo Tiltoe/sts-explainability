@@ -15,8 +15,7 @@ thresholds (0.70/0.45) were fixed in advance rather than tuned, and they leave a
 which is strict. Hyper-parameters were tuned with one seed on a small grid, although the three-seed standard
 deviation of the final models ($\le$ \NumCrosstestSpearmanstd{} points) is smaller than the gaps I interpret. The
 error categories are automatic pre-annotations whose precision is unknown until someone reviews
-\texttt{results/error\_annotations.csv}. Finally, PAWS and SICK served only as stress tests; I did not train on
-them.
+\texttt{results/error\_annotations.csv}. PAWS and SICK served only as stress tests in the local fine-tuning runs. Earlier pretraining overlap is not ruled out. The cross-encoder also does not enforce symmetry under sentence reversal; the audit command measures this on development data without changing the original results.
 
 \paragraph{Ethics and responsible use.} STS models end up in duplicate detection, plagiarism checks, grading,
 search and moderation. The PAWS results show that a high score does \emph{not} mean the two sentences say the same
@@ -33,7 +32,7 @@ data are public research datasets and no personal data were collected. All fine-
 On STS-B, a fine-tuned \texttt{deberta-v3-small} cross-encoder reaches a test Spearman of
 \NumCrosstestSpearman~$\pm$~\NumCrosstestSpearmanstd, significantly above a fine-tuned MiniLM bi-encoder
 (\NumBiFTtestSpearman) and every simpler baseline. Its lead depends on the amount of training data: with 10\% of
-it, the bi-encoder is better. Every model fails on PAWS role swaps, and fine-tuning on STS-B makes this worse. On
+it, the bi-encoder is better. All models struggle on PAWS role swaps. MiniLM fine-tuning lowers PAWS AUC; the different DeBERTa architecture and loss prevent attributing its lower AUC solely to fine-tuning. On
 the explanation side, word alignment gives an intuitive picture of what agrees and what differs at almost no cost,
 the Hungarian algorithm brings nothing over greedy matching, occlusion is the most faithful attribution, and the
 explanation that looks most human (attention) is among the least faithful. Integrated Gradients stayed below random

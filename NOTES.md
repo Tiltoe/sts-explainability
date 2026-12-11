@@ -103,3 +103,7 @@ deuxième décimale. IG reste moins compréhensif que l'aléatoire, donc le rés
 d'intégration. La baseline `[PAD]` reste mon principal suspect. Le script de vérification est `src/ig_check.py`.
 
 J'ai ensuite réécrit la prose du README, du rapport et de ce journal, sans toucher aux résultats ni aux tableaux.
+
+## Revision — reproducibility and review
+
+AI-assisted revision: the original experiment outputs and history are retained. Docker now permits a checkout without checkpoints; a separate split-overlap and symmetry audit and a manual review form are provided. No human annotation was performed by this revision. The original PDF remains a snapshot until the revised LaTeX sources are compiled.

@@ -28,17 +28,16 @@
 \maketitle
 
 \begin{abstract}
-\noindent I built a Semantic Textual Similarity (STS) system that predicts a 0--5 score and explains it by showing
+\noindent This project evaluates a Semantic Textual Similarity (STS) system that predicts a 0--5 score and explains it by showing
 which concepts of the two sentences agree and which differ, at word, phrase and sentence level. On the STS
 Benchmark, five models go from lemma Jaccard (test Spearman \NumJaccardtestSpearman) to a fine-tuned
 DeBERTa-v3-small cross-encoder (\NumCrosstestSpearman{}~$\pm$~\NumCrosstestSpearmanstd{} over three seeds), and
 every step but one is significant. All of them break on PAWS word-order swaps, scoring non-paraphrases at
-\NumTFIDFpawsneg{} or more on average, and fine-tuning on STS-B makes this worse: the PAWS ROC-AUC drops from
-\NumMiniLMZSpawsAuc{} to \NumCrosspawsAuc. Word alignments from a fine-tuned MiniLM bi-encoder expose negations
+\NumTFIDFpawsneg{} or more on average, and MiniLM fine-tuning lowers PAWS ROC-AUC from
+\NumMiniLMZSpawsAuc{} to \NumBiFTpawsAuc. Word alignments from a fine-tuned MiniLM bi-encoder expose negations
 and changed numbers, and the Hungarian algorithm brings nothing over greedy matching. Explanations that convince
 people are not the ones that reflect the model. Word occlusion is the only method that beats a random ranking
-on both faithfulness metrics, while Integrated Gradients does worse than random, even after I fixed an integration
-error in my implementation. Raw attention matches e-SNLI human highlights best but is barely faithful.
+on both faithfulness metrics, while Integrated Gradients does worse than random, even after an integration error was corrected. Raw attention matches e-SNLI human highlights best but is barely faithful.
 A pre-annotated analysis of \NumErrornErrors{} errors points to named entities, role inversions, distant
 paraphrases and doubtful gold scores. Every table can be recomputed on a CPU.
 \end{abstract}
@@ -47,6 +46,8 @@ paraphrases and doubtful gold scores. Every table can be recomputed on a CPU.
 \input{sections/results}
 \input{sections/errors}
 \input{sections/discussion}
+
+\paragraph{AI assistance.} Claude Code generated most of the implementation, tests, experiments, figures and original report draft. This revision also used AI assistance. Human error validation and the student's own contribution are not claimed until documented.\par
 
 \bibliographystyle{plainnat}
 \bibliography{refs}

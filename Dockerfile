@@ -23,12 +23,8 @@ RUN TORCH_VERSION=$(grep -E '^torch==' requirements.txt | cut -d= -f3 | cut -d+ 
 # Pre-fetch the zero-shot encoder so the container works offline.
 RUN python -c "from transformers import AutoModel, AutoTokenizer; m='sentence-transformers/all-MiniLM-L6-v2'; AutoModel.from_pretrained(m); AutoTokenizer.from_pretrained(m)"
 
-COPY configs ./configs
-COPY models ./models
-COPY src ./src
-COPY app.py ./
-# Seed-42 checkpoints of the fine-tuned models + the Ridge baseline (see .dockerignore).
-COPY checkpoints ./checkpoints
+# Copy the filtered build context. Checkpoints are optional and may be absent.
+COPY . .
 
 RUN useradd --create-home --uid 1000 appuser && chown -R appuser /app /opt/hf
 USER appuser

@@ -30,11 +30,10 @@ for all three seeds (Table~\ref{tab:signif}). Seeds barely matter: the standard 
 \textbf{Out of domain} (Table~\ref{tab:ood}). On SICK-R the ranking holds (cross \NumCrosssickSpearman, bi
 \NumBiFTsickSpearman), at a lower level than on STS-B. PAWS is a failure for every model. The lexical baselines sit
 at chance, as they must, since both sentences contain the same words, and the neural models are barely better.
-What surprised me is that \emph{fine-tuning hurts}: the AUC falls from \NumMiniLMZSpawsAuc{} (zero-shot) to
-\NumBiFTpawsAuc{} (bi) and \NumCrosspawsAuc{} (cross). Every model gives PAWS \emph{non}-paraphrases a mean score
-between \NumTFIDFpawsneg{} and \NumRidgepawsneg, i.e.\ ``nearly equivalent''. My explanation is that STS-B hardly
-ever contains a pair where swapping two entities changes the meaning, so fine-tuning teaches the models that
-near-identical bags of words mean near-identical things.
+MiniLM's AUC falls from \NumMiniLMZSpawsAuc{} before fine-tuning to \NumBiFTpawsAuc{} afterwards.
+DeBERTa reaches \NumCrosspawsAuc{}, but changes in backbone and objective make its score a different comparison.
+Every model gives PAWS non-paraphrases a high mean similarity, suggesting a reliance on lexical overlap.
+A possible explanation is that STS-B contains fewer role-reversal examples; testing that hypothesis requires a controlled experiment.
 
 \input{tables/genre}
 \textbf{Genres and score ranges} (Tables~\ref{tab:genre}, \ref{tab:bins}). Captions are close to solved by every
