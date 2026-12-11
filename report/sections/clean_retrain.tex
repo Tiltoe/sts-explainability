@@ -1,0 +1,13 @@
+\section{Clean-split sensitivity experiment}
+We kept the original test set unchanged and removed all evaluation-pair matches from training, then removed the remaining test-pair matches from development. This leaves 5,725 train, 1,497 dev and 1,379 test rows, with no exact normalized unordered pair shared across splits. We kept the original selected hyperparameters fixed rather than tuning again. These are new runs, not replacements for the original experiments. The 1,364-row filtered test is included for comparison with the earlier audit.
+\begin{center}\small\begin{tabular}{lrrrrrr}\toprule
+System & Dev $\rho$ & Test $\rho$ & Filtered $\rho$ & MSE & SICK $\rho$ & PAWS AUC \\ \midrule
+TF-IDF cosine & 68.85 & 56.14 & 56.13 & 1.89 & 58.69 & 52.35 \\
+TF-IDF + Ridge & 74.61 & 66.22 & 66.22 & 1.36 & 59.65 & 53.05 \\
+MiniLM & 89.49 & 85.87 & 85.74 & 0.67 & 77.91 & 60.54 \\
+DeBERTa directional & 90.56 & 88.73 & 88.62 & 0.47 & 80.99 & 56.33 \\
+DeBERTa symmetric & 90.74 & 88.68 & 88.57 & 0.47 & 81.01 & 56.49 \\
+\bottomrule\end{tabular}\end{center}
+The original test Spearman means were 85.80 for MiniLM and 88.81 for DeBERTa. The new directional means are 85.87 and 88.73. The model ranking is unchanged. For seed 42, the symmetric-minus-directional test difference is -0.037 points (95\% paired bootstrap CI [-0.261, 0.182]). The interval includes zero; the symmetric score ensures consistency without evidence of a performance gain or loss.
+Correlations and AUC are multiplied by 100. Neural results are means over seeds 13, 42 and 1234; per-seed results and sample standard deviations are saved separately. The symmetric score averages both orders, guaranteeing the same value under reversal. The demo also averages score-scale Integrated Gradients from both orders after remapping word positions. Earlier explanation experiments remain directional/logit-based and are not evidence about the new symmetric explanations.
+The PAWS labels measure paraphrase equivalence, not graded STS. Exact split deduplication cannot rule out exposure during pretraining. Bootstrap intervals describe uncertainty over examples for one fitted model pair (seed 42), not over training seeds; the historical Williams test on ranks is approximate and multiple comparisons are exploratory.

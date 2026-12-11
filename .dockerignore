@@ -13,3 +13,8 @@ checkpoints/*
 !checkpoints/tfidf_ridge.pkl
 !checkpoints/final__bi_mean_*_seed42
 !checkpoints/final__cross_*_seed42
+!checkpoints/clean_retrain
+checkpoints/clean_retrain/*
+!checkpoints/clean_retrain/bi_seed42
+!checkpoints/clean_retrain/cross_seed42
+!checkpoints/clean_retrain/tfidf_ridge.pkl

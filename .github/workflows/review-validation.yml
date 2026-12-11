@@ -1,0 +1,42 @@
+name: Review validation
+on:
+  push:
+    branches: [review-reproducibility]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install LaTeX
+        run: sudo apt-get update && sudo apt-get install -y latexmk texlive-latex-extra texlive-fonts-recommended
+      - name: Compile the revised report
+        working-directory: report
+        run: latexmk -pdf -halt-on-error -interaction=nonstopmode main.tex
+      - uses: actions/upload-artifact@v4
+        with:
+          name: revised-report
+          path: report/main.pdf
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build without checkpoints
+        run: docker build -t sts-review .
+      - name: Run offline baseline inference
+        run: |
+          docker run --rm --network none --entrypoint python sts-review -c "from src.inference import Predictor; a=['A dog runs.']; b=['A dog is running.']; print(Predictor('Jaccard (lemmas)').predict(a,b)); print(Predictor('MiniLM zero-shot').predict(a,b))"
+      - name: Smoke-test web service
+        run: |
+          docker run -d --name sts-review -p 8501:8501 sts-review
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:8501/_stcore/health; then exit 0; fi
+            sleep 2
+          done
+          docker logs sts-review
+          exit 1

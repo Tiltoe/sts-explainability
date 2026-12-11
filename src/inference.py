@@ -66,7 +66,27 @@ def find_checkpoint(kind: str, seed: int = 42) -> Path | None:
         return Path(env)
     pattern = {"bi": f"final__bi_mean_*_seed{seed}", "cross": f"final__cross_*_seed{seed}"}[kind]
     found = sorted(CKPT.glob(pattern))
-    return found[0] if found else None
+    if found:
+        return found[0]
+    clean = CKPT / "clean_retrain" / f"{kind}_seed{seed}"
+    return clean if (clean / "sts_config.json").is_file() else None
+
+
+def find_ridge():
+    for path in (CKPT / "tfidf_ridge.pkl", CKPT / "clean_retrain" / "tfidf_ridge.pkl"):
+        if path.is_file():
+            return path
+    return None
+
+
+def symmetric_predict(predict, s1, s2):
+    """Average the two directional predictions on the STS score scale."""
+    if len(s1) != len(s2):
+        raise ValueError("Sentence lists must have equal length.")
+    a, b = list(s1), list(s2)
+    forward = np.asarray(predict(a, b), dtype=float)
+    reverse = np.asarray(predict(b, a), dtype=float)
+    return (forward + reverse) / 2
 
 
 def dir_size_mb(path: Path | None) -> float:
@@ -100,8 +120,8 @@ class Predictor:
 
             self.model = JaccardBaseline()
         elif name == "TF-IDF + Ridge":
-            path = CKPT / "tfidf_ridge.pkl"
-            if not path.exists():
+            path = find_ridge()
+            if path is None:
                 raise FileNotFoundError("Run `make train` to create checkpoints/tfidf_ridge.pkl")
             with open(path, "rb") as fh:
                 self.model = pickle.load(fh)  # noqa: S301 - our own artefact
@@ -129,9 +149,15 @@ class Predictor:
             raise ValueError(f"Unknown model {name!r}")
         self.load_time = time.time() - t0
 
-    def predict(self, s1: list[str], s2: list[str]) -> np.ndarray:
+    def predict_directional(self, s1: list[str], s2: list[str]) -> np.ndarray:
         """Scores in [0, 5]."""
         return np.asarray(self.model.predict(list(s1), list(s2)), dtype=float)
+
+    def predict(self, s1: list[str], s2: list[str]) -> np.ndarray:
+        """Scores in [0, 5]; the cross-encoder is symmetric at inference time."""
+        if self.name == "DeBERTa-v3-small (cross-encoder)":
+            return symmetric_predict(self.predict_directional, s1, s2)
+        return self.predict_directional(s1, s2)
 
     def timed_predict(self, s1: str, s2: str) -> tuple[float, float]:
         """Score one pair and return ``(score, milliseconds)``."""

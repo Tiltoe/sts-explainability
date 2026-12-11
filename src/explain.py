@@ -346,6 +346,7 @@ def integrated_gradients(
     steps: int = 32,
     max_steps: int = 256,
     rel_tol: float = 0.05,
+    score_target: bool = False,
 ) -> tuple[np.ndarray, np.ndarray, float]:
     """Integrated Gradients (Sundararajan et al., 2017) on input embeddings.
 
@@ -377,7 +378,8 @@ def integrated_gradients(
         n = e.shape[0]
         mask = enc["attention_mask"].expand(n, -1)
         t = tti.expand(n, -1) if tti is not None else None
-        return model.logits_from_embeds(e, mask, t)[0]
+        logits = model.logits_from_embeds(e, mask, t)[0]
+        return 5 * torch.sigmoid(logits) if score_target else logits
 
     ig = IntegratedGradients(f)
     with torch.no_grad():
@@ -395,6 +397,13 @@ def integrated_gradients(
     tok = attr.sum(-1)[0].detach().float().cpu().numpy()
     a1, a2 = _to_words(tok, mapping, len(w1), len(w2), "sum")
     return a1, a2, float(delta.abs().item())
+
+
+def symmetric_integrated_gradients(model, w1, w2, **kwargs):
+    """Average score-scale IG attributions, remapping the reversed word positions."""
+    a1, a2, d1 = integrated_gradients(model, w1, w2, score_target=True, **kwargs)
+    b2, b1, d2 = integrated_gradients(model, w2, w1, score_target=True, **kwargs)
+    return (a1 + b1) / 2, (a2 + b2) / 2, (d1 + d2) / 2
 
 
 def attention_scores(

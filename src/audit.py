@@ -58,27 +58,37 @@ def filtered_scores():
     return results
 
 
-def symmetry_audit():
+def symmetry_audit(device="cpu"):
     import numpy as np
     from src.inference import Predictor
-    model = Predictor("DeBERTa-v3-small (cross-encoder)")
+    from src.evaluation import score_metrics
+    from src.inference import find_checkpoint
+    model = Predictor("DeBERTa-v3-small (cross-encoder)", device=device)
     rows = read_rows("dev")
     a, b = ([r[c] for r in rows] for c in ("s1", "s2"))
-    gaps = np.abs(model.predict(a, b) - model.predict(b, a))
-    return {"n": len(gaps), "mean_abs_gap": float(gaps.mean()),
-            "max_abs_gap": float(gaps.max()), "share_above_0_5": float((gaps > .5).mean())}
+    forward = model.predict_directional(a, b)
+    reverse = model.predict_directional(b, a)
+    sym = (forward + reverse) / 2
+    gaps = np.abs(forward - reverse)
+    gold = [float(r["score"]) for r in rows]
+    return {"checkpoint": str(find_checkpoint("cross")), "n": len(gaps),
+            "mean_abs_gap": float(gaps.mean()), "max_abs_gap": float(gaps.max()),
+            "share_above_0_5": float((gaps > .5).mean()),
+            "forward": score_metrics(gold, forward), "reverse": score_metrics(gold, reverse),
+            "symmetric": score_metrics(gold, sym)}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--symmetry", action="store_true")
+    parser.add_argument("--device", default="cpu", choices=["cpu", "cuda"])
     parser.add_argument("--filtered-scores", action="store_true")
     args = parser.parse_args()
     print(json.dumps(split_audit(), indent=2))
     if args.filtered_scores:
         print(json.dumps(filtered_scores(), indent=2))
     if args.symmetry:
-        print(json.dumps(symmetry_audit(), indent=2))
+        print(json.dumps(symmetry_audit(args.device), indent=2))
 
 
 if __name__ == "__main__":

@@ -60,11 +60,25 @@ If seed-42 checkpoints exist under `checkpoints/` at build time, they are includ
 The committed split audit found 7 dev rows overlapping train, 12 test rows overlapping train, and 4 test rows overlapping dev (15 distinct test rows). On the 1,364 non-overlapping test rows, the saved predictions give mean Spearman 85.6 for fine-tuned MiniLM and 88.7 for DeBERTa, versus 85.8 and 88.8 on the full test. The ranking is unchanged. This is a sensitivity check, not a clean retraining. Details: `results/split_overlap_audit.json`.
 
 - `python -m src.audit` checks exact normalized sentence-pair overlap between train, dev and test, including reversed pairs. Add `--filtered-scores` to recalculate Spearman from the saved predictions after excluding these test rows. It does not prove that pretrained models have never seen benchmark data.
-- `python -m src.audit --symmetry` measures the cross-encoder's change in score on reversing development-set pairs. Requires a seed-42 cross-encoder checkpoint. This is a diagnostic, not a replacement for the original reported predictions.
+- `python -m src.audit --symmetry --device cuda` measures the cross-encoder's **directional** score gap and compares forward, reverse and symmetric metrics. Requires a seed-42 checkpoint; the original checkpoint is preferred when present, otherwise the clean-split checkpoint is used.
+- `python -m src.clean_retrain` retrains the two neural models on disjoint splits using the original selected hyperparameters and all three seeds. `python -m src.clean_retrain --lexical-only` refits the training-dependent lexical baselines. Original results are not overwritten; new runs use `results/clean_retrain/` and `checkpoints/clean_retrain/`.
+- `python report/clean_results.py` rebuilds the new comparison from the saved predictions.
 - `python -m streamlit run review_errors.py` opens a manual error-review form. Save each judgement yourself; the downloaded CSV is separate from the automatically regenerated original and retains the original automatic suggestions and the actual human decisions.
 - `python -m pytest -q tests` runs offline unit tests.
 
-The explanations displayed by the app are word/chunk similarities from a bi-encoder, not necessarily the reasons for the selected model's score. The cross-encoder's lack of guaranteed symmetry is a separate limitation.
+The explanations displayed by the app are word/chunk similarities from a bi-encoder, not necessarily the reasons for the selected model's score. The cross-encoder now averages both sentence orders at inference time. Its optional Integrated Gradients view averages score-scale attributions in both directions, remapping the word positions. The historical explanation results used a directional logit, and remain unchanged.
+
+See [clean-split results](results/clean_retrain/summary.csv) for the numerical comparison. The test remains fixed; train and dev have 5,725 and 1,497 rows, respectively. The original pretraining data may still contain overlapping text (see the [MiniLM model card](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) and the [DeBERTa model card](https://huggingface.co/microsoft/deberta-v3-small)).
+
+| System | Original test Spearman | Clean-split test Spearman | Filtered test Spearman |
+|---|---:|---:|---:|
+| TF-IDF cosine | 56.08 | 56.14 | 56.13 |
+| TF-IDF + Ridge | 66.17 | 66.22 | 66.22 |
+| MiniLM fine-tuned | 85.80 | 85.87 | 85.74 |
+| DeBERTa directional | 88.81 | 88.73 | 88.62 |
+| DeBERTa symmetric | 88.81 (directional reference) | 88.68 | 88.57 |
+
+The new ranking is unchanged. On the original dev set, the new seed-42 cross-encoder has a mean directional gap of 0.118 points (maximum 0.735). The paired bootstrap interval for the seed-42 symmetric-minus-directional test Spearman difference includes zero. The symmetric model is used in the demo for consistency, not because it significantly improves accuracy. New predictions are packed in `results/clean_retrain/predictions.zip` (IDs, targets and scores); join IDs to the original processed data for the sentences.
 
 ## Files
 

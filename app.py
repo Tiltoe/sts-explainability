@@ -14,8 +14,8 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from src.explain import align_pair, integrated_gradients
-from src.inference import CKPT, MAX_CHARS, Predictor, find_checkpoint, validate_pair
+from src.explain import align_pair, symmetric_integrated_gradients
+from src.inference import MAX_CHARS, Predictor, find_checkpoint, find_ridge, validate_pair
 
 MAX_ROWS = 500
 EXAMPLES = {
@@ -48,7 +48,7 @@ def available_models() -> list[str]:
     """Models whose artefacts are present."""
     names = []
     for n in Predictor.NAMES:
-        if n == "TF-IDF + Ridge" and not (CKPT / "tfidf_ridge.pkl").is_file():
+        if n == "TF-IDF + Ridge" and find_ridge() is None:
             continue
         if "fine-tuned" in n and find_checkpoint("bi") is None:
             continue
@@ -143,6 +143,10 @@ st.caption("Score 0-5 + why: which concepts agree and which differ. CPU-only dem
 
 with st.sidebar:
     model_name = st.selectbox("Model", available_models(), index=len(available_models()) - 1)
+    if "fine-tuned" in model_name or "cross" in model_name:
+        checkpoint = find_checkpoint("cross" if "cross" in model_name else "bi")
+        if checkpoint is not None:
+            st.caption(f"Checkpoint: {checkpoint.parent.name}/{checkpoint.name}")
     method = st.radio("Alignment", ["hungarian", "greedy"], horizontal=True)
     hi = st.slider("'aligned' threshold", 0.3, 0.95, 0.70, 0.05)
     lo = st.slider("'partial' threshold", 0.1, 0.9, 0.45, 0.05)
@@ -172,6 +176,8 @@ with tab_pair:
             g, info = st.columns([2, 1])
             g.plotly_chart(gauge(score), use_container_width=True)
             info.metric("Score (0-5)", f"{score:.2f}")
+            if "cross" in model_name:
+                info.caption("Mean of both sentence orders.")
             info.metric("Inference time", f"{ms:.0f} ms")
             size = f"{pred.size_mb:.0f} MB" if pred.size_mb else "< 1 MB"
             info.metric(
@@ -210,9 +216,9 @@ with tab_pair:
                 )
             if show_ig and "cross" in model_name:
                 with st.spinner("Integrated Gradients..."):
-                    a1, a2, delta = integrated_gradients(pred.model, exp.words1, exp.words2, steps=32)
+                    a1, a2, delta = symmetric_integrated_gradients(pred.model, exp.words1, exp.words2, steps=32)
                 st.subheader("Cross-encoder attributions (Integrated Gradients)")
-                st.caption(f"Green pushes the score up, red pushes it down. Completeness gap = {delta:.3f}.")
+                st.caption(f"Score-scale attributions averaged over both orders (word-tokenized input). Mean absolute directional completeness error = {delta:.3f}. Green increases the score; red decreases it.")
                 st.markdown(attribution_html(exp.words1, a1), unsafe_allow_html=True)
                 st.markdown(attribution_html(exp.words2, a2), unsafe_allow_html=True)
             elif show_ig:

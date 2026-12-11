@@ -12,10 +12,10 @@ labels and not graded similarity, so it is only a proxy. The faithfulness metric
 occlusion by construction and produces ungrammatical, out-of-distribution inputs; a ROAR-style evaluation that
 retrains on masked inputs would be more neutral. I tried a single IG baseline (\texttt{[PAD]}). The alignment
 thresholds (0.70/0.45) were fixed in advance rather than tuned, and they leave about half of the words unaligned,
-which is strict. Hyper-parameters were tuned with one seed on a small grid, although the three-seed standard
-deviation of the final models ($\le$ \NumCrosstestSpearmanstd{} points) is smaller than the gaps I interpret. The
+which is strict. Hyper-parameters were tuned with one seed on a small grid. Three seeds are useful but do not
+fully characterize training variability. The
 error categories are automatic pre-annotations whose precision is unknown until someone reviews
-\texttt{results/error\_annotations.csv}. PAWS and SICK served only as stress tests in the local fine-tuning runs. Earlier pretraining overlap is not ruled out. An additional audit of exact normalized unordered pairs found 7 dev rows overlapping train, 12 test rows overlapping train and 4 test rows overlapping dev (15 distinct test rows). On the remaining 1,364 test rows, saved predictions give mean Spearman 85.6 for MiniLM and 88.7 for DeBERTa, without changing the ranking. This sensitivity check is not a retraining. The cross-encoder also does not enforce symmetry under sentence reversal; the audit command measures this on development data without changing the original results.
+\texttt{results/error\_annotations.csv}. PAWS and SICK served only as stress tests in the local fine-tuning runs. The MiniLM model card lists conversational sources, caption datasets and NLI examples; DeBERTa reports 160 GB of pretraining data. Neither guarantees independence from our benchmarks. An audit of exact normalized unordered pairs found 7 dev rows overlapping train, 12 test rows overlapping train and 4 test rows overlapping dev (15 distinct test rows). On the remaining 1,364 test rows, saved predictions give mean Spearman 85.6 for MiniLM and 88.7 for DeBERTa, without changing the ranking. The separate clean-split experiment removes exact pair overlap before training. The original cross-encoder was directional; the demo now averages both orders. This does not resolve role inversions within a sentence.
 
 \paragraph{Ethics and responsible use.} STS models end up in duplicate detection, plagiarism checks, grading,
 search and moderation. The PAWS results show that a high score does \emph{not} mean the two sentences say the same
