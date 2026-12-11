@@ -107,3 +107,5 @@ J'ai ensuite réécrit la prose du README, du rapport et de ce journal, sans tou
 ## Revision — reproducibility and review
 
 AI-assisted revision: the original experiment outputs and history are retained. Docker now permits a checkout without checkpoints; a separate split-overlap and symmetry audit and a manual review form are provided. No human annotation was performed by this revision. The original PDF remains a snapshot until the revised LaTeX sources are compiled.
+
+The saved-prediction sensitivity check excludes 15 overlapping test rows. See `results/split_overlap_audit.json`; scores and original experiment tables are unchanged.

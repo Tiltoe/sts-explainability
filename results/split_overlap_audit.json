@@ -1,0 +1,110 @@
+{
+  "description": "Independent audit of the committed CSVs; Unicode NFKC, lowercase, whitespace normalization, unordered sentence pairs. This is a sensitivity check on saved predictions, not retraining or proof against pretraining contamination.",
+  "counts": [
+    5749,
+    1500,
+    1379
+  ],
+  "train_dev": [
+    "stsb-dev-9",
+    "stsb-dev-11",
+    "stsb-dev-14",
+    "stsb-dev-143",
+    "stsb-dev-145",
+    "stsb-dev-152",
+    "stsb-dev-1408"
+  ],
+  "train_test": [
+    "stsb-test-7",
+    "stsb-test-17",
+    "stsb-test-19",
+    "stsb-test-138",
+    "stsb-test-153",
+    "stsb-test-303",
+    "stsb-test-1228",
+    "stsb-test-1243",
+    "stsb-test-1245",
+    "stsb-test-1255",
+    "stsb-test-1320",
+    "stsb-test-1325"
+  ],
+  "dev_test": [
+    "stsb-test-9",
+    "stsb-test-10",
+    "stsb-test-68",
+    "stsb-test-138"
+  ],
+  "excluded_test_count": 15,
+  "filtered_scores": [
+    {
+      "model": "baseline__jaccard",
+      "n": 1379,
+      "clean": 1364,
+      "original": 58.407761590637044,
+      "filtered": 58.78985666252707
+    },
+    {
+      "model": "baseline__tfidf_cos",
+      "n": 1379,
+      "clean": 1364,
+      "original": 56.0792599215628,
+      "filtered": 56.14203271459458
+    },
+    {
+      "model": "baseline__tfidf_ridge",
+      "n": 1379,
+      "clean": 1364,
+      "original": 66.17206126177673,
+      "filtered": 66.2068105023339
+    },
+    {
+      "model": "baseline__zeroshot_mean",
+      "n": 1379,
+      "clean": 1364,
+      "original": 82.03291569472593,
+      "filtered": 81.85020400591043
+    },
+    {
+      "model": "final__bi_mean_lr5e-05_ep2_bs16_frac1_seed13",
+      "n": 1379,
+      "clean": 1364,
+      "original": 85.70020788802181,
+      "filtered": 85.55184824255946
+    },
+    {
+      "model": "final__cross_lr5e-05_ep2_bs16_frac1_seed13",
+      "n": 1379,
+      "clean": 1364,
+      "original": 88.47563143360028,
+      "filtered": 88.39930992298258
+    },
+    {
+      "model": "final__bi_mean_lr5e-05_ep2_bs16_frac1_seed42",
+      "n": 1379,
+      "clean": 1364,
+      "original": 86.01532382353933,
+      "filtered": 85.86511265078211
+    },
+    {
+      "model": "final__cross_lr5e-05_ep2_bs16_frac1_seed42",
+      "n": 1379,
+      "clean": 1364,
+      "original": 89.08131492739429,
+      "filtered": 88.97201441939382
+    },
+    {
+      "model": "final__bi_mean_lr5e-05_ep2_bs16_frac1_seed1234",
+      "n": 1379,
+      "clean": 1364,
+      "original": 85.66946613070489,
+      "filtered": 85.52374653161331
+    },
+    {
+      "model": "final__cross_lr5e-05_ep2_bs16_frac1_seed1234",
+      "n": 1379,
+      "clean": 1364,
+      "original": 88.87840335179796,
+      "filtered": 88.7746882856701
+    }
+  ]
+}

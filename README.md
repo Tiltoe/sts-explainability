@@ -57,7 +57,9 @@ If seed-42 checkpoints exist under `checkpoints/` at build time, they are includ
 
 ## Review and additional checks
 
-- `python -m src.audit` checks exact normalized sentence-pair overlap between train, dev and test, including reversed pairs. It does not prove that pretrained models have never seen benchmark data.
+The committed split audit found 7 dev rows overlapping train, 12 test rows overlapping train, and 4 test rows overlapping dev (15 distinct test rows). On the 1,364 non-overlapping test rows, the saved predictions give mean Spearman 85.6 for fine-tuned MiniLM and 88.7 for DeBERTa, versus 85.8 and 88.8 on the full test. The ranking is unchanged. This is a sensitivity check, not a clean retraining. Details: `results/split_overlap_audit.json`.
+
+- `python -m src.audit` checks exact normalized sentence-pair overlap between train, dev and test, including reversed pairs. Add `--filtered-scores` to recalculate Spearman from the saved predictions after excluding these test rows. It does not prove that pretrained models have never seen benchmark data.
 - `python -m src.audit --symmetry` measures the cross-encoder's change in score on reversing development-set pairs. Requires a seed-42 cross-encoder checkpoint. This is a diagnostic, not a replacement for the original reported predictions.
 - `python -m streamlit run review_errors.py` opens a manual error-review form. Save each judgement yourself; the downloaded CSV is separate from the automatically regenerated original and retains the original automatic suggestions and the actual human decisions.
 - `python -m pytest -q tests` runs offline unit tests.

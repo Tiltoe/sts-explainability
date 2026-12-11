@@ -21,6 +21,11 @@ def read_rows(split):
         return list(csv.DictReader(fh))
 
 
+def matching_ids(left, right):
+    keys = {pair_key(r["s1"], r["s2"]) for r in left}
+    return [r["id"] for r in right if pair_key(r["s1"], r["s2"]) in keys]
+
+
 def overlap(left, right):
     keys = {pair_key(r["s1"], r["s2"]) for r in left}
     return sum(pair_key(r["s1"], r["s2"]) in keys for r in right)
@@ -34,6 +39,23 @@ def split_audit():
         "dev_test_matches": overlap(dev, test),
         "note": "Counts evaluation rows with an exact normalized pair in the earlier split, including reversals. Not a pretraining audit.",
     }
+
+
+def filtered_scores():
+    from scipy.stats import spearmanr
+    train, dev, test = (read_rows(s) for s in ("train", "dev", "test"))
+    excluded = set(matching_ids(train, test) + matching_ids(dev, test))
+    results = []
+    for path in sorted((ROOT / "results" / "predictions").glob("*__test.csv")):
+        with path.open(encoding="utf-8-sig", newline="") as fh:
+            rows = list(csv.DictReader(fh))
+        clean = [r for r in rows if r["id"] not in excluded]
+        def rho(items):
+            return 100 * float(spearmanr([float(r["score"]) for r in items],
+                                         [float(r["pred"]) for r in items]).statistic)
+        results.append({"model": path.stem.removesuffix("__test"), "n": len(rows),
+                        "clean": len(clean), "original": rho(rows), "filtered": rho(clean)})
+    return results
 
 
 def symmetry_audit():
@@ -50,8 +72,11 @@ def symmetry_audit():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--symmetry", action="store_true")
+    parser.add_argument("--filtered-scores", action="store_true")
     args = parser.parse_args()
     print(json.dumps(split_audit(), indent=2))
+    if args.filtered_scores:
+        print(json.dumps(filtered_scores(), indent=2))
     if args.symmetry:
         print(json.dumps(symmetry_audit(), indent=2))
 
