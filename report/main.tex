@@ -32,14 +32,13 @@
 which concepts of the two sentences agree and which differ, at word, phrase and sentence level. On the STS
 Benchmark, six systems go from lemma Jaccard (test Spearman \NumJaccardtestSpearman) to a fine-tuned
 DeBERTa-v3-small cross-encoder (\NumCrosstestSpearman{}~$\pm$~\NumCrosstestSpearmanstd{} over three seeds), and
-every step but one is significant. All of them break on PAWS word-order swaps, scoring non-paraphrases at
+the original stepwise comparisons generally favour the stronger systems. All systems struggle on PAWS word-order swaps, scoring non-paraphrases at
 \NumTFIDFpawsneg{} or more on average, and MiniLM fine-tuning lowers PAWS ROC-AUC from
 \NumMiniLMZSpawsAuc{} to \NumBiFTpawsAuc. Word alignments from a fine-tuned MiniLM bi-encoder expose negations
-and changed numbers, and the Hungarian algorithm brings nothing over greedy matching. Explanations that convince
-people are not the ones that reflect the model. Word occlusion is the only method that beats a random ranking
+and changed numbers, and the Hungarian algorithm brings nothing over greedy matching. Agreement with human highlights does not guarantee fidelity to the model. Word occlusion is the only method that beats a random ranking
 on both faithfulness metrics, while Integrated Gradients does worse than random, even after an integration error was corrected. Raw attention matches e-SNLI human highlights best but is barely faithful.
 A pre-annotated analysis of \NumErrornErrors{} errors points to named entities, role inversions, distant
-paraphrases and doubtful gold scores. Every table can be recomputed on a CPU.
+paraphrases and doubtful gold scores. The clean-split retraining gives similar results (88.68 test Spearman for the symmetric cross-encoder). The saved predictions allow the scores to be recalculated on a CPU.
 \end{abstract}
 
 \input{sections/method}
@@ -48,7 +47,7 @@ paraphrases and doubtful gold scores. Every table can be recomputed on a CPU.
 \input{sections/errors}
 \input{sections/discussion}
 
-\paragraph{AI assistance.} Claude Code generated most of the implementation, tests, experiments, figures and original report draft. This revision also used AI assistance. Human error validation and the student's own contribution are not claimed until documented.\par
+\paragraph{AI assistance.} Claude Code generated most of the original code, tests, experiment workflow, figures and report draft. ChatGPT and Codex also assisted with review and revisions. I directed the project revisions, requested technical and scientific checks, and reviewed the reported progress. The results come from actual model training and evaluation; the error annotations are still automatic and have not been validated by me.\par
 
 \bibliographystyle{plainnat}
 \bibliography{refs}

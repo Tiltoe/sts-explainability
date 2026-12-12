@@ -1,8 +1,6 @@
 # NOTES — décisions et bugs
 
-Journal du projet, dans l'ordre chronologique. Le projet a été réalisé avec Claude Code (voir la section
-« AI assistance » du README) ; ce fichier garde la trace des choix faits en cours de route et des problèmes
-rencontrés.
+Journal technique du projet, dans l'ordre chronologique. Claude Code a généré la majorité du développement et du compte rendu initial ; ChatGPT et Codex ont aussi participé aux révisions. Les passages à la première personne dans ce journal historique décrivent le déroulement du travail assisté, et non une preuve de réalisation individuelle. L'étudiant a orienté les révisions et demandé les vérifications techniques et scientifiques ; aucune annotation humaine des erreurs n'est revendiquée.
 
 ## Phase 1 — environnement et données
 
@@ -106,6 +104,6 @@ J'ai ensuite réécrit la prose du README, du rapport et de ce journal, sans tou
 
 ## Revision — reproducibility and review
 
-AI-assisted revision: the original experiment outputs and history are retained. Docker now permits a checkout without checkpoints; a separate split-overlap and symmetry audit and a manual review form are provided. No human annotation was performed by this revision. The original PDF remains a snapshot until the revised LaTeX sources are compiled.
+AI-assisted revision: the original experiment outputs and history are retained. Docker now permits a checkout without checkpoints; a separate split-overlap and symmetry audit and a manual review form are provided. No human annotation was performed by this revision. The original PDF remains available in Git history; the revised sources were compiled and published by GitHub Actions.
 
 The saved-prediction sensitivity check excludes 15 overlapping test rows. See `results/split_overlap_audit.json`; scores and original experiment tables are unchanged.

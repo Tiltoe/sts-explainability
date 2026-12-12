@@ -4,7 +4,7 @@ NLP final project — CentraleSupélec, option 6.
 
 Given two English sentences, the goal is to predict their semantic similarity on a scale from 0 to 5 and show which words or phrases the model considers related. A high score is not proof that the sentences mean the same thing: changing a number, a negation or the order of two names can matter.
 
-## Results
+## Original results
 
 The experiment compares lexical baselines, a pretrained MiniLM, a fine-tuned MiniLM and a DeBERTa cross-encoder. Model selection uses STS-B development data. The reported correlations are multiplied by 100.
 
@@ -55,20 +55,13 @@ docker run --rm -p 8501:8501 sts-explain
 
 If seed-42 checkpoints exist under `checkpoints/` at build time, they are included; otherwise the demo uses the available baselines.
 
-## Review and additional checks
+## Follow-up experiment: disjoint splits
 
-The committed split audit found 7 dev rows overlapping train, 12 test rows overlapping train, and 4 test rows overlapping dev (15 distinct test rows). On the 1,364 non-overlapping test rows, the saved predictions give mean Spearman 85.6 for fine-tuned MiniLM and 88.7 for DeBERTa, versus 85.8 and 88.8 on the full test. The ranking is unchanged. This is a sensitivity check, not a clean retraining. Details: `results/split_overlap_audit.json`.
+An audit found 15 distinct test pairs that also occurred in train or dev. Removing those pairs from the original evaluation barely changed the scores. A separate retraining then removed the overlap from train and dev before fitting the models again, keeping the full test set fixed. The clean splits contain 5,725 training, 1,497 development and 1,379 test pairs. This controls exact pair overlap, not possible exposure during pretraining.
 
-- `python -m src.audit` checks exact normalized sentence-pair overlap between train, dev and test, including reversed pairs. Add `--filtered-scores` to recalculate Spearman from the saved predictions after excluding these test rows. It does not prove that pretrained models have never seen benchmark data.
-- `python -m src.audit --symmetry --device cuda` measures the cross-encoder's **directional** score gap and compares forward, reverse and symmetric metrics. Requires a seed-42 checkpoint; the original checkpoint is preferred when present, otherwise the clean-split checkpoint is used.
-- `python -m src.clean_retrain` retrains the two neural models on disjoint splits using the original selected hyperparameters and all three seeds. `python -m src.clean_retrain --lexical-only` refits the training-dependent lexical baselines. Original results are not overwritten; new runs use `results/clean_retrain/` and `checkpoints/clean_retrain/`.
-- `python report/clean_results.py` rebuilds the new comparison from the saved predictions.
-- `python -m streamlit run review_errors.py` opens a manual error-review form. Save each judgement yourself; the downloaded CSV is separate from the automatically regenerated original and retains the original automatic suggestions and the actual human decisions.
-- `python -m pytest -q tests` runs offline unit tests.
+The cross-encoder also now averages both sentence orders, so reversing the input cannot change its score. The demo's alignment highlights come from a bi-encoder; they do not necessarily explain the selected model's prediction.
 
-The explanations displayed by the app are word/chunk similarities from a bi-encoder, not necessarily the reasons for the selected model's score. The cross-encoder now averages both sentence orders at inference time. Its optional Integrated Gradients view averages score-scale attributions in both directions, remapping the word positions. The historical explanation results used a directional logit, and remain unchanged.
-
-See [clean-split results](results/clean_retrain/summary.csv) for the numerical comparison. The test remains fixed; train and dev have 5,725 and 1,497 rows, respectively. The original pretraining data may still contain overlapping text (see the [MiniLM model card](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) and the [DeBERTa model card](https://huggingface.co/microsoft/deberta-v3-small)).
+See [clean-split results](results/clean_retrain/summary.csv) for the comparison.
 
 | System | Original test Spearman | Clean-split test Spearman | Filtered test Spearman |
 |---|---:|---:|---:|
@@ -78,7 +71,18 @@ See [clean-split results](results/clean_retrain/summary.csv) for the numerical c
 | DeBERTa directional | 88.81 | 88.73 | 88.62 |
 | DeBERTa symmetric | 88.81 (directional reference) | 88.68 | 88.57 |
 
-The new ranking is unchanged. On the original dev set, the new seed-42 cross-encoder has a mean directional gap of 0.118 points (maximum 0.735). The paired bootstrap interval for the seed-42 symmetric-minus-directional test Spearman difference includes zero. The symmetric model is used in the demo for consistency, not because it significantly improves accuracy. New predictions are packed in `results/clean_retrain/predictions.zip` (IDs, targets and scores); join IDs to the original processed data for the sentences.
+The ranking is unchanged after retraining. Before symmetrization, the new seed-42 cross-encoder's mean directional gap on dev is 0.118/5 (maximum 0.735). The paired bootstrap did not establish an accuracy gain from averaging directions. Symmetry is useful for consistency, not higher accuracy. Historical explanation results use the original directional models.
+
+## Reproduce and review
+
+- `python -m src.audit --filtered-scores`: split-overlap check and sensitivity analysis.
+- `python -m src.audit --symmetry --device cuda`: directional score comparison (requires a trained checkpoint).
+- `python -m src.clean_retrain`: retrain the neural models separately from the original runs; add `--lexical-only` for TF-IDF and Ridge.
+- `python report/clean_results.py`: rebuild the clean-split comparison from saved predictions in `results/clean_retrain/`.
+- `python -m pytest -q tests`: run unit tests.
+- `python -m streamlit run review_errors.py`: review the automatic error suggestions; see [20 priority examples](results/clean_retrain/priority_errors.md). Export your actual decisions separately.
+
+See [validation notes](REVIEW_VALIDATION.md) for the execution record and remaining limits, and the [MiniLM](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) and [DeBERTa](https://huggingface.co/microsoft/deberta-v3-small) model cards for pretraining information.
 
 ## Files
 
@@ -163,4 +167,4 @@ The error categories and the alignment labels have not been checked by a person 
 
 ## AI assistance and authorship
 
-Claude Code generated most of the original implementation, tests, experiment execution, figures and report draft from the assignment brief. This revision also used AI assistance. These are reproducible research artifacts, not evidence of independent student work. The student is responsible for checking the code, explaining the choices and documenting their actual personal contribution. No human error annotations are claimed until the student explicitly records them. The original Git history and numerical results are preserved.
+Claude Code generated most of the original code, tests, experiment workflow, figures and report draft. ChatGPT and Codex also assisted with review and revisions. I directed the project revisions, requested technical and scientific checks, and reviewed the reported progress. The results come from actual model training and evaluation; the error annotations are still automatic and have not been validated by me.

@@ -25,7 +25,7 @@ they can also create unwarranted trust: attention maps look convincing without b
 look perfect on role-swapped pairs. STS-B contains headlines and forum posts about real events and people, and the
 pre-trained encoders carry the biases of their web-scale training data. The man/woman example (E3) shows the model
 treating gender as a large difference in meaning, which could matter in applications that involve people. All
-data are public research datasets and no personal data were collected. All fine-tuning runs together took
+data are public research datasets and no personal data were collected. The original fine-tuning runs together took
 \NumTraintimemin{} minutes on one laptop GPU.
 
 \section{Conclusion}
@@ -34,7 +34,7 @@ On STS-B, a fine-tuned \texttt{deberta-v3-small} cross-encoder reaches a test Sp
 (\NumBiFTtestSpearman) and every simpler baseline. Its lead depends on the amount of training data: with 10\% of
 it, the bi-encoder is better. All models struggle on PAWS role swaps. MiniLM fine-tuning lowers PAWS AUC; the different DeBERTa architecture and loss prevent attributing its lower AUC solely to fine-tuning. On
 the explanation side, word alignment gives an intuitive picture of what agrees and what differs at almost no cost,
-the Hungarian algorithm brings nothing over greedy matching, occlusion is the most faithful attribution, and the
+Hungarian matching provided little gain over greedy matching, occlusion was the most faithful attribution in the original experiments, and the
 explanation that looks most human (attention) is among the least faithful. Integrated Gradients stayed below random
 on comprehensiveness even after its integration error was corrected. The code, the per-example predictions, the explanation outputs and the
 pre-annotated error sheet are released. The separate clean-split retraining preserves the ranking: the symmetric cross-encoder reaches 88.68 test Spearman and MiniLM 85.87. The scores do not establish human-like understanding or annotation validity.
