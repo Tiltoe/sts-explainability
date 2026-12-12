@@ -76,9 +76,9 @@ partly reverses who killed whom and adds victims. The model sees one event (4.3)
 reports (2.2). The automatic rules missed this role and number phenomenon and only flagged the pair as suspected noise.
 \textbf{E7} (captions): ``viewed from a passenger vehicle'' against ``shot from a car'' is close to a paraphrase,
 and the gold score of 2.2 is worth manual review. It is not a confirmed annotation error.
-\textbf{E8} (PAWS) swaps the roles of James Paine and William Booth and still gets 4.9. Every word aligns perfectly
-(Fig.~\ref{fig:align} shows a similar pair), so an alignment-based explanation says ``everything matches'' and
-cannot reveal the swap.
+\textbf{E8} (PAWS, \texttt{paws-5162}): the original cross-encoder gives 4.90/5 to a pair with a non-paraphrase label. In the first sentence James Paine builds the house and William Booth designs it. The second sentence reverses their roles. Their nearly identical vocabulary illustrates how word alignment can miss a change in meaning. Averaging the two input orders makes the new cross-encoder symmetric. Detecting a role swap within a sentence requires a different check.
+
+\paragraph{A contrasting error.} In \texttt{stsb-test-745}, the model gives 2.50/5 to two sentences that describe a matter of personal taste or preference. The human reference score is 5/5. The wording and emphasis differ, but both sentences express a similar idea. These two examples illustrate opposite errors. The interpretations are based on saved predictions and were prepared with AI assistance.
 
 \paragraph{Improvement paths.} The clearest fix is in the training data. Adding PAWS-style swapped pairs, or
 synthetic negation and number edits, with low target scores should teach the model that order and roles matter; a
